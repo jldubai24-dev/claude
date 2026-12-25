@@ -87,7 +87,7 @@ pv:['받는 정보: 표시 이름, 연락처(이메일이나 메신저 ID), 직�
 const $=s=>document.querySelector(s),app=$('#app'),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const ls={g(k,d){try{return JSON.parse(localStorage.getItem('un_'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('un_'+k,JSON.stringify(v))}catch{}}};
 let lang=new URLSearchParams(location.search).get('l')||ls.g('l')||document.documentElement.lang;if(!L.includes(lang))lang='en';
-const t=(k,n)=>T[k][L.indexOf(lang)].replace('{n}',n),won=n=>t('won',Number(n).toLocaleString('en-US'));let usd=0;won(n)+(usd&&lang!='ko'?` <span class="m">≈ $${Math.round(n/usd)}</span>`:'');
+const t=(k,n)=>T[k][L.indexOf(lang)].replace('{n}',n),won=n=>t('won',Number(n).toLocaleString('en-US'));let usd=0;const price=n=>`<bdi>${won(n)}</bdi>`+(usd&&lang!='ko'?` <bdi class="m">≈ $${Math.round(n/usd)}</bdi>`:'');
 const guess=s=>{const c=r=>(s.match(r)||[]).length,k=c(/[\uac00-\ud7a3]/g),h=c(/[\u0900-\u097f]/g),u=c(/[\u0600-\u06ff]/g),m=Math.max(k,h,u);return m<2||m*4<c(/[a-z]/gi)?'en':m==k?'ko':m==h?'hi':'ur'};
 const keys={asks:ls.g('asks',{}),ex:ls.g('ex',''),ad:ls.g('ad','')};
 const toast=m=>{const e=$('#ts');e.textContent=m;clearTimeout(e.q);e.q=setTimeout(()=>e.textContent='',3200)};
