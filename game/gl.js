@@ -1,6 +1,6 @@
 /* A small 3D engine: soft toy look, instanced shapes, one sun with shadows, one warm lamp, glowing sprites. */
 window.GL=(()=>{
-const cv=document.getElementById('view'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return null;
+const cv=document.getElementById('view'),gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
 const V3={sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],nor:a=>{const l=Math.hypot(...a)||1;return[a[0]/l,a[1]/l,a[2]/l];},cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]};
 const mul4=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;};
 const persp=(f,a,n,F)=>{const t=1/Math.tan(f/2),d=1/(n-F);return new Float32Array([t/a,0,0,0,0,t,0,0,0,0,(F+n)*d,-1,0,0,2*F*n*d,0]);};
@@ -10,6 +10,7 @@ const look=(e,t,u=[0,1,0])=>{const z=V3.nor(V3.sub(e,t)),x=V3.nor(V3.cross(u,z))
 const mat=(x=0,y=0,z=0,ry=0,rx=0,rz=0,sx=1,sy=sx,sz=sx)=>{const a=Math.cos(ry),b=Math.sin(ry),c=Math.cos(rx),d=Math.sin(rx),e=Math.cos(rz),f=Math.sin(rz);
  return[(a*e+b*d*f)*sx,(b*d*e-a*f)*sy,b*c*sz,x,c*f*sx,c*e*sy,-d*sz,y,(a*d*f-b*e)*sx,(b*f+a*d*e)*sy,a*c*sz,z];};
 const mm=(A,B)=>{const o=new Array(12);for(let r=0;r<3;r++){const i=r*4,a=A[i],b=A[i+1],c=A[i+2];o[i]=a*B[0]+b*B[4]+c*B[8];o[i+1]=a*B[1]+b*B[5]+c*B[9];o[i+2]=a*B[2]+b*B[6]+c*B[10];o[i+3]=a*B[3]+b*B[7]+c*B[11]+A[i+3];}return o;};
+if(!gl){const no=()=>{},hx=h=>typeof h==='string'?[1,3,5].map(i=>parseInt(h.substr(i,2),16)/255):h;return{off:true,mat,mm,put:no,glow:no,render:no,size:no,pace:no,drop:no,spot:()=>null,hex:hx,get W(){return innerWidth;},get H(){return innerHeight;},cap:1};}
 /* ---- shapes ---- */
 const shapes={};
 const add=(name,P,N,I)=>{const vao=gl.createVertexArray();gl.bindVertexArray(vao);const buf=(d,t=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b;};buf(new Float32Array(P));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);buf(new Float32Array(N));gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);buf(new Uint16Array(I),gl.ELEMENT_ARRAY_BUFFER);

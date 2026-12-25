@@ -1,4 +1,4 @@
-(()=>{const $=i=>document.getElementById(i),A=Art,{put,mat,mm,glow}=GL||{},P=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(a,b)=>a+Math.random()*(b-a),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+(()=>{const $=i=>document.getElementById(i),A=Art,{put,mat,mm,glow}=GL,P=Math.PI,cl=(v,a,b)=>Math.max(a,Math.min(b,v)),R=(a,b)=>a+Math.random()*(b-a),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
 /* ── saved on this device ── */
 const KEY='lazy-olympics-1',num=(v,d=0)=>Number.isFinite(+v)?+v:d,str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/g,'').slice(0,n):'';
 let D={seats:[{n:'',f:0,h:1},{n:'',f:1,h:2},{n:'',f:2,h:3},{n:'',f:3,h:0}],np:1,bots:true,lv:1,len:3,room:'',rs:1,mus:true,snd:true,lang:'',st:0,hist:{}};
@@ -6,7 +6,7 @@ const look=o=>({f:cl(Math.floor(num(o?.f)),0,A.FUR.length-1),h:cl(Math.floor(num
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&typeof o==='object'){D.seats=D.seats.map((s,i)=>({n:str(o.seats?.[i]?.n,12),...look(o.seats?.[i]||s)}));for(const[k,a,b]of[['np',1,4],['lv',0,2],['rs',1,3],['st',0,1e7]])D[k]=cl(Math.floor(num(o[k],D[k])),a,b);if([3,5,8].includes(o.len))D.len=o.len;for(const k of['bots','mus','snd'])if(typeof o[k]==='boolean')D[k]=o[k];D.room=str(o.room,12).toLowerCase().replace(/[^a-z0-9]/g,'');if(o.lang==='ko'||o.lang==='en')D.lang=o.lang;if(o.hist&&typeof o.hist==='object')for(const k of Object.keys(o.hist).slice(0,40)){const h=o.hist[k];D.hist[str(k,12)]={w:num(h?.w),g:num(h?.g),p:num(h?.p)};}}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}};
 let lang=D.lang||((navigator.languages?.[0]||navigator.language||'en').toLowerCase().startsWith('ko')?'ko':'en'),W=TX[lang];const nameOf=i=>D.seats[i].n||(W.player+' '+(i+1));
-if(!GL){document.body.classList.add('nogl');$('nogl').textContent=lang==='ko'?'이 브라우저에서는 3D 화면을 열 수 없어요. 다른 브라우저로 열어주세요.':'This browser cannot show the 3D view. Please try another browser.';return;}
+if(GL.off){document.body.classList.add('nogl');$('nogl').textContent=lang==='ko'?'이 기기에서는 3D 화면을 열 수 없어요. 메뉴와 채팅만 됩니다. 다른 브라우저나 휴대폰으로 열어주세요.':'This device cannot show the 3D view, so only the menus and chat work. Please try another browser or phone.';}
 /* ── sound: plain audio elements, so an iPhone's silent switch does not mute them ── */
 const mus={};for(const k of['menu','play','podium']){const a=new Audio('mus-'+k+'.mp3');a.loop=true;a.preload='auto';a.volume=k==='play'?.34:.42;mus[k]=a;}
 let tune='menu',woke=false;const FX={};for(const[k,n]of Object.entries({click:2,count:2,start:1,end:1,warn:1,alarm:1,hush:1,bad:2,win:2,dash:3,bump:2,fall:2,pop:2,turn:3,crash:2,star:4,boost:2,perfect:2,drop:3,toss:2,boom:1,tick:4,go:1,reveal:1,zap:2,in:1,exh:1,chat:2,medal:1,cheer:1}))FX[k]=Array.from({length:n},()=>{const a=new Audio('s-'+k+'.wav');a.preload='auto';return a;});
