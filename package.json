@@ -1,0 +1,1 @@
+{"name":"lazy-olympics","version":"1.0.0","private":true,"description":"Lazy Olympics: 3D party game with rooms and chat","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
