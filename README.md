@@ -1,3 +1,3 @@
 # Sleep Empire
 
-Static site. Everything that is served lives in `public/`.
+Static site. Everything that is served lives in `docs/`.
