@@ -1,6 +1,0 @@
-# StuckToDone
-AI로 하다 막힌 사람이 "이번에 끝낼 한 가지"를 올리면 여러 나라 전문가가 제안하는 시범 서비스. (이전 이름: Unknot)
-- 첫 화면은 의뢰하는 초보자용, 위쪽 전문가 버튼으로 들어가는 `/pro`는 전문가 전용 공간
-- `index.html` `app.js` `style.css` `i18n.js`: 화면 (한국어, 영어, 힌디어, 우르두어)
-- `worker.js`: Cloudflare Worker 서버. 연결: DB(D1), AI(Workers AI), SRC(이 폴더 주소), ORIGIN, VAPID_PUB, 비밀값 ADMIN, SALT, VAPID
-- `migrate-2.sql`, `migrate-3.sql`: 저장소 구조 변경 기록

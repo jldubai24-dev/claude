@@ -1,0 +1,2 @@
+CREATE TABLE idea(id TEXT PRIMARY KEY,name TEXT,body TEXT,st TEXT DEFAULT 'new',at INTEGER);
+CREATE TABLE vote(idea TEXT,h TEXT,PRIMARY KEY(idea,h));
