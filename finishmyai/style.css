@@ -4,7 +4,7 @@
 *{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%;scroll-padding-top:80px}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans KR","Apple SD Gothic Neo","Noto Sans Devanagari","Noto Sans Arabic",sans-serif;overflow-wrap:anywhere}
 @media(max-width:859px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}}
-:lang(ko){word-break:keep-all}:lang(ur){line-height:1.85}
+:lang(ko){word-break:keep-all}:lang(ja) body,body:lang(ja){font-family:Inter,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",Meiryo,sans-serif}:lang(ja) :is(h1,h2,h3){word-break:auto-phrase}:lang(de) :is(h1,h2,h3,.b,#tb a,.stp li){hyphens:auto}:lang(ur){line-height:1.85}
 .w{max-width:1120px;margin-inline:auto;padding-inline:20px}
 a{color:inherit}h1,h2,h3{line-height:1.25;margin:0;font-weight:700;text-wrap:balance;letter-spacing:-.01em}h1{font-size:clamp(28px,7vw,40px);font-weight:800;letter-spacing:-.02em}h2{font-size:25px}h3{font-size:18.5px}:lang(ur) h1,:lang(hi) h1,:lang(ur) h2,:lang(ur) h3{line-height:1.5;letter-spacing:0}p{margin:0}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
