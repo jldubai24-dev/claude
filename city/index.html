@@ -1,0 +1,21 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>AI 픽셀 시티 (시제품)</title><meta name="robots" content="noindex"><meta name="theme-color" content="#17324a">
+<style>
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#17324a;color:#14202b;font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+header{position:fixed;inset:0 0 auto;padding:calc(12px + env(safe-area-inset-top)) 14px 0;display:flex;gap:8px;justify-content:space-between;align-items:flex-start;pointer-events:none}header>*{pointer-events:auto}
+.tt{background:#fffdf6;border-radius:14px;padding:9px 14px;box-shadow:0 4px 0 #0003}.tt h1{font-size:18px;line-height:1.3}.tt p{font-size:14px;color:#45525e}
+.ic{display:flex;gap:6px}.ic button{width:44px;height:44px;border:0;border-radius:12px;background:#fffdf6;box-shadow:0 4px 0 #0003;font-weight:700;font-size:14px;display:grid;place-items:center}.ic svg{width:22px}
+#go{position:fixed;inset:auto 14px calc(16px + env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;pointer-events:none}#go>*{pointer-events:auto}
+.b{border:0;border-radius:14px;background:#ffb703;color:#14202b;font-weight:800;min-height:52px;padding:12px 22px;box-shadow:0 5px 0 #b37d00;font-size:17px}.b:active{transform:translateY(3px);box-shadow:0 2px 0 #b37d00}.b:disabled{opacity:.6}.b.l{background:#e6edf2;box-shadow:0 5px 0 #aebcc7}
+.b.t{min-height:44px;font-size:15px;padding:8px 16px;background:#fffdf6;box-shadow:0 4px 0 #0003;font-weight:700}
+#s{position:fixed;inset:auto 0 0;margin:auto;max-width:480px;max-height:82%;overflow:auto;background:#fffdf6;border-radius:20px 20px 0 0;padding:20px 20px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px #0005;display:grid;gap:14px}#s[hidden],#go[hidden]{display:none}
+#s h2{font-size:21px;line-height:1.35;padding-inline-end:44px}#s label{display:grid;gap:5px;font-weight:700}#s small{font-weight:400;color:#51606c;font-size:14px}#s input:not([type=checkbox]){border:2px solid #8d9aa5;border-radius:12px;background:#fff;padding:12px;width:100%;min-height:50px}
+#s .x{position:absolute;inset-inline-end:12px;top:12px;width:44px;height:44px;border:0;background:none;font-size:24px}.ck{display:flex!important;gap:10px;font-weight:400!important;font-size:15px}.ck input{width:24px;height:24px;flex:none}
+.er{color:#b3261e;font-weight:700}.er:empty{display:none}.pv{display:block;margin:auto;width:200px;height:200px;border-radius:16px;background:linear-gradient(#bfe6ff,#eaf7ff)}.ro{display:flex;gap:10px;flex-wrap:wrap}.ro .b{flex:1 1 150px}
+#s dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}#s dt{color:#51606c}#s dd{font-weight:700}.tag{display:inline-block;background:#e3f3ff;border-radius:8px;padding:2px 9px;font-size:14px;font-weight:700;color:#0b4a75}
+@media(min-width:760px){#s{inset:auto 20px 20px auto;border-radius:20px;width:420px}}
+</style></head><body><canvas id="c" role="img" aria-label="AI Pixel City"></canvas>
+<header><div class="tt"><h1 id="h1"></h1><p id="cnt"></p></div><div class="ic"><button id="lg"></button><button id="nt"></button></div></header>
+<div id="go"><button class="b t" id="ex"></button><button class="b" id="mk"></button></div><section id="s" hidden aria-live="polite"></section>
+<script src="/app.js?v={{V}}"></script></body></html>
