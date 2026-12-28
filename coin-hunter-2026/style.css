@@ -690,3 +690,6 @@ details.air .ai-links a { font-size: 11px; font-weight: 700; padding: 6px 10px; 
   .mn-out.ok { color: #5FD3D3; }
   .ad-field > span { color: #C3CFD8; }
 }
+
+/* treasury addresses & tx hashes are plain selectable text (press-and-hold copy works in the app webview) */
+.tnet-addr, .b2b-addr-row b, .tx-t small.tx-hash, .ad-tre-in { -webkit-user-select: text; user-select: text; }

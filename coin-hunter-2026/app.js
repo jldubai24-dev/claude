@@ -581,9 +581,26 @@
       const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
     } catch (e) { return false; }
   }
-  function copyText(txt) {
+  function copyText(txt, srcEl) {
     const ok = function () { toast(tr('trCopied')); CH.Audio.play('tap'); };
-    const bad = function () { toast(tr('trCopyFail')); };
+    const bad = function () {
+      /* webview: clipboard API can be blocked (iPhone refuses it). Select the address text so a long-press copies it. */
+      try {
+        if (srcEl) {
+          const scope = (srcEl.parentElement && srcEl.parentElement.parentElement) || srcEl.parentElement || srcEl;
+          const target = (srcEl.classList && srcEl.classList.contains('copy-btn'))
+            ? scope.querySelector('.tnet-addr, b.mono, input') : srcEl;
+          if (target) {
+            if (typeof target.select === 'function') target.select();
+            else if (window.getSelection && document.createRange) {
+              const r = document.createRange(); r.selectNodeContents(target);
+              const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+            }
+          }
+        }
+      } catch (e) {}
+      toast(tr('trCopyFail'), 3200);
+    };
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(txt).then(ok, function () { if (fallbackCopy(txt)) ok(); else bad(); });
@@ -2194,7 +2211,7 @@
     [['Bsc', 'bsc'], ['Base', 'base']].forEach(function (pair) {
       const key = pair[0], fam = pair[1];
       const inp = $('adTreasury' + key), sv = $('adTreasury' + key + 'Save'), cp = $('adTreasury' + key + 'Copy');
-      if (cp) cp.addEventListener('click', function () { copyText(A.treasury[fam] || DEFAULT_TREASURY[fam]); });
+      if (cp) cp.addEventListener('click', function () { copyText(A.treasury[fam] || DEFAULT_TREASURY[fam], inp || cp); });
       if (sv && inp) sv.addEventListener('click', function () {
         const v = String(inp.value || '').trim();
         const msgEl = $('adTreasuryMsg');
@@ -2374,7 +2391,7 @@
     }
     document.addEventListener('click', function (e) {
       const c = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
-      if (c) copyText(c.getAttribute('data-copy'));
+      if (c) copyText(c.getAttribute('data-copy'), c);
     });
     $('coinList').addEventListener('click', function (e) {
       const rb = e.target.closest ? e.target.closest('[data-cc-redeem]') : null;
