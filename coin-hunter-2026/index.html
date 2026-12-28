@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<title>코인헌터 2026</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0A6C74">
+<meta name="description" content="Coin Hunter 2026 — 실제 카메라 AR과 지도로 주변의 코인을 찾아 잡고, 지갑으로 모아 Redeem·Transfer·Exchange 하는 상용 Web3 AR 코인 헌팅 앱. 서울 강남·두바이·방콕·다낭·내 GPS 위치 지원, 17종 코인, 에어드랍·B2B 캠페인, 관리자 콘솔, 한국어·영어.">
+<link rel="icon" href="assets/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================================================= APP ================================================= -->
+<main id="app">
+
+  <!-- ======================= MAP ======================= -->
+  <section id="view-map" class="view view-map active" aria-label="Map">
+    <canvas id="mapCanvas" aria-hidden="true"></canvas>
+
+    <header class="map-top">
+      <div class="brand-chip glass">
+        <span class="brand-mark"><img src="assets/coin_chc.png" alt="Coin Hunter"></span>
+        <span class="brand-txt"><b>Coin Hunter</b><small id="brandSub">2026</small></span>
+      </div>
+      <div class="map-top-actions">
+        <button id="btnLangMap" class="icon-btn glass" type="button" aria-label="Language" data-i18n-aria="langAria"><span id="langLabelMap">EN</span></button>
+        <button id="btnSetMap" class="icon-btn glass" type="button" aria-label="Settings" data-i18n-aria="settingsAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 4.09V4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.23.64.83 1.08 1.52 1.1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03Z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="map-stages" id="mapStages" role="radiogroup" aria-label="Hunting field"></div>
+
+    <div id="mapGpsChip" class="gps-chip glass" hidden>
+      <i class="gps-dot" aria-hidden="true"></i>
+      <span id="gpsChipTxt">GPS</span>
+      <button id="mapWalkBtn" class="walk-mini" type="button" data-i18n="gpsSim">🚶 +10m</button>
+    </div>
+
+    <div id="mapSummary" class="map-summary glass"></div>
+
+    <div class="map-ctrl">
+      <button id="mapGps" class="map-ctrl-btn glass" type="button" aria-label="GPS" data-i18n-aria="mapGpsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="8"/><path d="M12 2v2.2M12 19.8V22M2 12h2.2M19.8 12H22"/></svg>
+      </button>
+      <button id="mapZoomIn" class="map-ctrl-btn glass" type="button" aria-label="Zoom in">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>
+      </button>
+      <button id="mapZoomOut" class="map-ctrl-btn glass" type="button" aria-label="Zoom out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M5.5 12h13"/></svg>
+      </button>
+      <button id="mapRecenter" class="map-ctrl-btn glass" type="button" aria-label="Re-center" data-i18n-aria="mapRecenter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 4.5 20l7.5-4 7.5 4L12 3.5Z"/></svg>
+      </button>
+    </div>
+
+    <div id="mapCard" class="map-card glass-strong" hidden>
+      <div class="mc-top">
+        <img id="mcImg" src="assets/coin_chc.png" alt="">
+        <div class="mc-t">
+          <b id="mcName">Bitcoin</b>
+          <small id="mcSym">BTC</small>
+        </div>
+        <span id="mcDist" class="mc-dist">12m</span>
+      </div>
+      <div class="mc-stats">
+        <div><small data-i18n="mcAmount">Amount</small><b id="mcAmt">0.004</b></div>
+        <div><small data-i18n="mcValue">Value</small><b id="mcUsd">$0.00</b></div>
+        <div><small data-i18n="mcNear">Near bonus</small><b id="mcNear">×1.5</b></div>
+      </div>
+      <div class="mc-actions">
+        <button id="mcArBtn" class="btn-teal" type="button" data-i18n="mapTargetBtn">Catch in AR</button>
+        <button id="mcClose" class="btn-ghost" type="button" data-i18n="close">Close</button>
+      </div>
+    </div>
+
+    <button id="btnArMode" class="ar-mode-btn" type="button">
+      <span class="ar-mode-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg>
+      </span>
+      <span data-i18n="mapArButton">AR Mode</span>
+    </button>
+  </section>
+
+  <!-- ======================= AR ======================= -->
+  <section id="view-ar" class="view view-ar" aria-label="AR Hunt" hidden>
+    <video id="arVideo" autoplay playsinline muted></video>
+    <div id="arFallback" class="ar-fallback"><img id="arBg" src="assets/ar_street.png" alt=""></div>
+    <div class="ar-shade" aria-hidden="true"></div>
+    <canvas id="arCanvas"></canvas>
+
+    <header class="ar-top">
+      <button id="arBack" class="ar-round-btn glass-dark" type="button" aria-label="Back to map" data-i18n-aria="backMap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+      </button>
+      <div class="ar-target glass-dark">
+        <b id="arTargetName">BTC</b>
+        <small id="arTargetMeta"></small>
+      </div>
+      <button id="arCamBtn" class="ar-round-btn glass-dark" type="button" aria-label="Camera" data-i18n-aria="arCamAria">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6h4.6l1 1.6h3.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+      </button>
+    </header>
+
+    <canvas id="arCompass" class="ar-compass" aria-hidden="true"></canvas>
+    <div id="arModeBadge" class="ar-badge glass-dark"><i></i><span id="arBadgeTxt">AR</span></div>
+
+    <div class="ar-radar glass-dark" id="arRadarWrap">
+      <canvas id="arRadar" width="176" height="176" aria-hidden="true"></canvas>
+      <span class="ar-radar-n" aria-hidden="true">N</span>
+    </div>
+
+    <button id="arArrowL" class="ar-edge-arrow left glass-dark" type="button" aria-label="Turn left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5.5 8.5 12 15 18.5"/></svg>
+      <span id="arArrowLTxt">12m</span>
+    </button>
+    <button id="arArrowR" class="ar-edge-arrow right glass-dark" type="button" aria-label="Turn right">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5.5 15.5 12 9 18.5"/></svg>
+      <span id="arArrowRTxt">12m</span>
+    </button>
+
+    <div class="ar-bottom">
+      <div id="arHint" class="ar-hint glass-dark">Tap the coin to catch it</div>
+      <div class="ar-controls">
+        <button id="arTurnL" class="ar-ctrl-btn glass-dark" type="button" aria-label="Turn left" data-i18n-aria="leftAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg>
+        </button>
+        <button id="arWalk" class="ar-walk-btn" type="button" data-i18n="gpsSim">🚶 +10m</button>
+        <button id="arTurnR" class="ar-ctrl-btn glass-dark" type="button" aria-label="Turn right" data-i18n-aria="rightAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="arNotice" class="ar-notice glass-dark" hidden></div>
+
+    <!-- first-time camera consent card (only shown after the user opens AR) -->
+    <div id="arStart" class="ar-start">
+      <div class="ar-start-card">
+        <span class="ar-start-logo"><img src="assets/coin_chc.png" alt="Coin Hunter"></span>
+        <h2 data-i18n="arIntroTitle">Catch coins in real AR</h2>
+        <p data-i18n="arIntroBody"></p>
+        <button id="arBtnCam" class="btn-gold" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1-1.6h4.6l1 1.6h3.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z"/><circle cx="12" cy="12.5" r="3.2"/></svg>
+          <span data-i18n="arStartCam">Turn on camera AR</span>
+        </button>
+        <button id="arBtnSim" class="btn-glass-dark" type="button" data-i18n="arSim">Use AR simulator</button>
+        <small class="ar-start-note" data-i18n="arIntroNote"></small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= WALLET ======================= -->
+  <section id="view-wallet" class="view view-scroll" aria-label="Wallet" hidden>
+    <header class="page-head">
+      <h1 data-i18n="wTitle">Wallet</h1>
+      <div class="head-actions">
+        <button id="btnLangWal" class="icon-btn plain" type="button" aria-label="Language" data-i18n-aria="langAria"><span id="langLabelWal">EN</span></button>
+        <button id="btnSetWal" class="icon-btn plain" type="button" aria-label="Settings" data-i18n-aria="settingsAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 4.09V4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.23.64.83 1.08 1.52 1.1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03Z"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="page-body">
+      <div class="wallet-hero">
+        <div class="wh-glow" aria-hidden="true"></div>
+        <div class="wh-top">
+          <span class="wh-label" data-i18n="wTotalBalance">Total balance</span>
+          <button id="btnHistory" class="wh-hist" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4.2h4.2"/><path d="M12 7.8V12l2.9 1.8"/></svg>
+            <span data-i18n="wHistory">History</span>
+          </button>
+        </div>
+        <div class="wh-total" id="walTotal">$0.00</div>
+        <div class="wh-sub" id="walSub">0 CHC · 0 coins</div>
+        <div class="wh-actions">
+          <button id="walRedeem" class="wh-btn gold" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg><span data-i18n="wRedeem">Redeem</span>
+          </button>
+          <button id="walTransfer" class="wh-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg><span data-i18n="wTransfer">Transfer</span>
+          </button>
+          <button id="walExchange" class="wh-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M3.5 7.5 7 4l3.5 3.5M17 20V7M13.5 16.5 17 20l3.5-3.5"/></svg><span data-i18n="wExchange">Exchange</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="walletCard"></div>
+      <div id="limitCard"></div>
+
+      <div class="sec-head">
+        <h2 data-i18n="wAssets">Coins</h2>
+        <span class="count-chip" id="assetCount">17</span>
+      </div>
+      <div id="coinList" class="coin-list"></div>
+      <p class="foot-note" data-i18n="demoPrice"></p>
+    </div>
+  </section>
+
+  <!-- ======================= AIRDROPS & B2B ======================= -->
+  <section id="view-air" class="view view-scroll" aria-label="Airdrops" hidden>
+    <header class="page-head">
+      <h1 data-i18n="airTitle">AirDrops</h1>
+      <div class="head-actions">
+        <button id="btnLangAir" class="icon-btn plain" type="button" aria-label="Language" data-i18n-aria="langAria"><span id="langLabelAir">EN</span></button>
+        <button id="btnSetAir" class="icon-btn plain" type="button" aria-label="Settings" data-i18n-aria="settingsAria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10 4.09V4a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01c.23.64.83 1.08 1.52 1.1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03Z"/></svg>
+        </button>
+      </div>
+    </header>
+    <div class="page-body">
+      <div class="seg seg-big" id="airSeg" role="tablist">
+        <button type="button" class="on" data-air="live" role="tab" aria-selected="true" data-i18n="tabLive">Live airdrops</button>
+        <button type="button" data-air="b2b" role="tab" aria-selected="false" data-i18n="tabB2B">B2B campaign</button>
+      </div>
+      <div id="airLive"></div>
+      <div id="airB2B" hidden></div>
+      <button id="airAdminBtn" class="row-btn" type="button">
+        <span class="rb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.4 3.2 7.6 7.5 9 4.3-1.4 7.5-4.6 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+        <span class="rb-t"><b data-i18n="adminOpen">Admin Console</b><small data-i18n="adminRowSub"></small></span>
+        <svg class="rb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ======================= TAB BAR ======================= -->
+  <nav id="tabbar" class="tabbar" aria-label="Main">
+    <button class="tab on" type="button" data-tab="map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5 3.5 6.8v12.7L9 17.2l6 2.3 5.5-2.3V4.5L15 6.8 9 4.5Z"/><path d="M9 4.5v12.7M15 6.8v12.7"/></svg>
+      <span data-i18n="tabMap">Map</span>
+    </button>
+    <button class="tab tab-ar" type="button" data-tab="ar">
+      <span class="tab-ar-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3"/></svg></span>
+      <span data-i18n="tabAr">AR Hunt</span>
+    </button>
+    <button class="tab" type="button" data-tab="wallet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v9a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-9Z"/><path d="M4 8.5h16"/><circle cx="16.2" cy="13.5" r="1.1" fill="currentColor" stroke="none"/></svg>
+      <span data-i18n="tabWallet">Wallet</span>
+    </button>
+    <button class="tab" type="button" data-tab="air">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="11" rx="2"/><path d="M3.5 12.5h17M12 8.5V5.8M12 8.5c-1.4-2.4-5-2.4-5 .3M12 8.5c1.4-2.4 5-2.4 5 .3"/></svg>
+      <span data-i18n="tabAir">AirDrops</span>
+    </button>
+  </nav>
+</main>
+
+<!-- ================================================= SHEETS / MODALS ================================================= -->
+<div id="settingsSheet" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <div class="sheet-head"><h2 id="setTitle" data-i18n="setTitle">Settings</h2><button class="xbtn" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body">
+      <div class="set-group">
+        <button id="swBgm" class="srow" type="button" role="switch" aria-checked="true"><span><small data-i18n="setBgmDesc">Background music</small><b data-i18n="setBgm">Music</b></span><i class="sw on"></i></button>
+        <button id="swSfx" class="srow" type="button" role="switch" aria-checked="true"><span><small data-i18n="setSfxDesc">Tap &amp; capture effects</small><b data-i18n="setSfx">Sound effects</b></span><i class="sw on"></i></button>
+      </div>
+      <p class="seg-label" data-i18n="setLang">Language</p>
+      <div class="seg">
+        <button id="langKo" type="button" data-i18n="langKo">한국어</button>
+        <button id="langEn" type="button" data-i18n="langEn">English</button>
+      </div>
+      <div class="set-group">
+        <button id="btnAdmin" class="row-btn teal" type="button">
+          <span class="rb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v6c0 4.4 3.2 7.6 7.5 9 4.3-1.4 7.5-4.6 7.5-9V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span class="rb-t"><b data-i18n="adminOpen">Admin Console</b><small data-i18n="adminRowSub"></small></span>
+          <svg class="rb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+        </button>
+        <a class="row-btn" href="prompt:코인헌터 2026에 이런 점을 제안할게 — ">
+          <span class="rb-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5v-7Z"/></svg></span>
+          <span class="rb-t"><b data-i18n="sugTitle">Feedback &amp; ideas</b><small data-i18n="sugRowSub"></small></span>
+          <svg class="rb-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></svg>
+        </a>
+      </div>
+      <button id="btnReset" class="danger-btn" type="button" data-i18n="setReset">Reset app data</button>
+      <div id="resetRow" class="reset-row">
+        <p data-i18n="resetAsk">Really reset?</p>
+        <div><button id="resetYes" class="danger-btn solid" type="button" data-i18n="resetYes">Reset</button><button id="resetNo" class="ghost-btn" type="button" data-i18n="resetNo">Cancel</button></div>
+      </div>
+      <p class="foot-note" data-i18n="setAbout"></p>
+      <p class="foot-note center" id="setVersion">Coin Hunter 2026 · v2026.12</p>
+    </div>
+  </div>
+</div>
+
+<div id="adminSheet" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet sheet-tall" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+    <div class="sheet-head"><h2 id="adminTitle" data-i18n="adminTitle">Admin Console</h2><button class="xbtn" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body" id="adminBody"></div>
+  </div>
+</div>
+
+<div id="modal" class="sheet-wrap" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet sheet-mid" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="sheet-head"><h2 id="modalTitle"></h2><button class="xbtn" type="button" data-close aria-label="Close" data-i18n-aria="close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="sheet-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="coinBurst" class="coin-burst" aria-hidden="true"></div>
+<audio id="bgm" src="audio/bgm.mp3" loop preload="auto" playsinline></audio>
+
+<script src="i18n.js"></script>
+<script src="airdrop-data.js"></script>
+<script src="audio.js"></script>
+<script src="map.js"></script>
+<script src="ar.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
