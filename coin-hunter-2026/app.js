@@ -61,7 +61,7 @@
   const STAGE_IDS = ['gangnam', 'dubai', 'bangkok', 'danang'];
   CH.STAGE_IDS = STAGE_IDS;
 
-  /* ---------- coins (17) ---------- */
+  /* ---------- coins (14) ---------- */
   const COINS = {
     BTC: { sym: 'BTC', short: 'BTC', price: 68000, rarity: 'epic', rare: true, dec: 6, color: '#ffcf4a', range: [0.00004, 0.00012], src: 'assets/coin_btc.png' },
     ETH: { sym: 'ETH', short: 'ETH', price: 3200, rarity: 'rare', rare: true, dec: 4, color: '#9fc4ff', range: [0.0008, 0.0022], src: 'assets/coin_eth.png' },
@@ -76,15 +76,12 @@
     DOGE: { sym: 'DOGE', short: 'DOGE', price: 0.18, rarity: 'common', rare: false, color: '#ffe08a', range: [15, 40], src: 'assets/coin_doge.png' },
     USDC: { sym: 'USDC', short: 'USDC', price: 1.00, rarity: 'common', rare: false, color: '#4f8cff', range: [2, 6], src: 'assets/coin_usdc.png' },
     USDT: { sym: 'USDT', short: 'USDT', price: 1.00, rarity: 'common', rare: false, color: '#5ff0d0', range: [2, 6], src: 'assets/coin_usdt.png' },
-    CHC: { sym: 'CHC', short: 'CHC', price: 0.10, rarity: 'common', rare: false, color: '#ffc83d', range: [8, 24], src: 'assets/coin_chc.png' },
-    DION: { sym: 'DION', short: 'DION', price: 0.25, rarity: 'uncommon', rare: false, color: '#b9a6ff', range: [6, 22], src: 'assets/coin_dion.png' },
-    TYSLIN: { sym: 'TYSLIN', short: 'TYS', price: 0.08, rarity: 'uncommon', rare: false, color: '#ffd76a', range: [25, 80], src: 'assets/coin_tyslin.png' },
-    ABBC: { sym: 'ABBC', short: 'ABBC', price: 0.05, rarity: 'common', rare: false, color: '#ffe08a', range: [18, 55], src: 'assets/coin_abbc.png' }
+    CHC: { sym: 'CHC', short: 'CHC', price: 0.10, rarity: 'common', rare: false, color: '#ffc83d', range: [8, 24], src: 'assets/coin_chc.png' }
   };
-  const COIN_KEYS = ['BTC', 'ETH', 'BNB', 'SOL', 'HYPE', 'XRP', 'LINK', 'ZEC', 'ADA', 'TRX', 'DOGE', 'USDC', 'USDT', 'CHC', 'DION', 'TYSLIN', 'ABBC'];
+  const COIN_KEYS = ['BTC', 'ETH', 'BNB', 'SOL', 'HYPE', 'XRP', 'LINK', 'ZEC', 'ADA', 'TRX', 'DOGE', 'USDC', 'USDT', 'CHC'];
   CH.COINS = COINS;
   CH.COIN_KEYS = COIN_KEYS;
-  const COIN_RANK = { BTC: 1, ETH: 2, USDT: 3, XRP: 4, BNB: 5, SOL: 6, USDC: 7, DOGE: 8, ADA: 9, TRX: 10, LINK: 11, HYPE: 12, ZEC: 13, CHC: 14, DION: 15, TYSLIN: 16, ABBC: 17 };
+  const COIN_RANK = { BTC: 1, ETH: 2, USDT: 3, XRP: 4, BNB: 5, SOL: 6, USDC: 7, DOGE: 8, ADA: 9, TRX: 10, LINK: 11, HYPE: 12, ZEC: 13, CHC: 14 };
 
   function defaultWeight(sym, lv) {
     switch (sym) {
@@ -96,8 +93,6 @@
       case 'SOL': case 'BNB': case 'HYPE': return 4 + 0.5 * lv;
       case 'ETH': return 5 + 1 * lv;
       case 'BTC': return 4 + 0.5 * lv;
-      case 'ABBC': return 6;
-      case 'DION': case 'TYSLIN': return 5;
       default: return 5;
     }
   }
@@ -110,7 +105,7 @@
     { id: 'silver', nameK: 'pkgSilver', descK: 'pkgSilverDesc', price: '$4,500', mult: 2, caps: 4, dur: 60 },
     { id: 'platinum', nameK: 'pkgPlatinum', descK: 'pkgPlatinumDesc', price: '$11,900', mult: 4, caps: 6, dur: 60 }
   ];
-  const CAP_BASE = { CHC: 220, ABBC: 520, TYSLIN: 700, DION: 180, BTC: 0.0008, ETH: 0.008, BNB: 0.04, SOL: 0.25, HYPE: 1.6, XRP: 12, LINK: 2, ZEC: 1.2, ADA: 50, TRX: 90, DOGE: 150, USDC: 30, USDT: 30 };
+  const CAP_BASE = { CHC: 220, BTC: 0.0008, ETH: 0.008, BNB: 0.04, SOL: 0.25, HYPE: 1.6, XRP: 12, LINK: 2, ZEC: 1.2, ADA: 50, TRX: 90, DOGE: 150, USDC: 30, USDT: 30 };
 
   /* ---------- state ---------- */
   function todayKey() {
@@ -1421,7 +1416,7 @@
       '<label class="ad-row"><span>' + esc(tr('adminSpawn')) + '</span><input id="adSpawn" class="ad-range" type="range" min="50" max="500" step="10" value="' + A.spawnRadius + '"><output id="adSpawnOut" class="ad-out">' + A.spawnRadius + 'm</output></label>' +
       '<label class="ad-row"><span>' + esc(tr('adminCap')) + '</span><input id="adCap" class="ad-range" type="range" min="20" max="200" step="5" value="' + A.captureRadius + '"><output id="adCapOut" class="ad-out">' + A.captureRadius + 'm</output></label>' +
       '<p class="note">' + esc(tr('adminRadiusNote')) + '</p></div>';
-    h += '<div class="ad-card"><div class="card-head"><h3>' + esc(tr('adminCoins')) + '</h3><small>17</small></div>' +
+    h += '<div class="ad-card"><div class="card-head"><h3>' + esc(tr('adminCoins')) + '</h3><small>' + COIN_KEYS.length + '</small></div>' +
       '<div class="ad-coin ad-coin-head"><span>' + esc(tr('adminColCoin')) + '</span><span>' + esc(tr('adminColAmt')) + '</span><span>' + esc(tr('adminColW')) + '</span><span>' + esc(tr('adminColOn')) + '</span></div>';
     COIN_KEYS.forEach(function (sym) {
       const a = A.coins[sym], d = COINS[sym];

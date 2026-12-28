@@ -9,6 +9,32 @@
   const normDeg = function (d) { d = (d + 180) % 360; if (d < 0) d += 360; return d - 180; };
   const tr = function (k, v) { return window.t ? window.t(k, v) : k; };
 
+  /* ---------------- 3D coin rendering helpers ---------------- */
+  const WHITE = [255, 255, 255], BLACK = [0, 0, 0];
+  function hexRgb(h) {
+    if (!h) return [255, 200, 61];
+    h = String(h).replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    const n = parseInt(h, 16);
+    if (!isFinite(n)) return [255, 200, 61];
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixRgb(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  function rgba(c, a) {
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (a == null ? 1 : a) + ')';
+  }
+  /* silhouette of a cylinder rotated around its vertical axis: hull of the two face ellipses */
+  function hullPath(ctx, leftCx, rightCx, cy, a, r) {
+    const rx = Math.max(a, 0.01);
+    ctx.beginPath();
+    ctx.ellipse(leftCx, cy, rx, r, 0, Math.PI / 2, Math.PI * 1.5, false);   // bottom → left → top
+    ctx.lineTo(rightCx, cy - r);
+    ctx.ellipse(rightCx, cy, rx, r, 0, -Math.PI / 2, Math.PI / 2, false);    // top → right → bottom
+    ctx.closePath();
+  }
+
   const COIN_H = 2.05;    // coin float height above ground (m)
   const EYE_H = 1.55;     // viewer eye height (m)
   const COIN_D = 1.05;    // coin diameter (m) — feels like a large AR coin
@@ -44,6 +70,7 @@
       this.hasCompass = false;
       this.stream = null;
       this.images = {};
+      this._backs = {};
       this.heading = 0;
       this.pitch = 8;
       this.simHeading = 0;
@@ -70,6 +97,220 @@
         img.onload = function () { self.images[sym] = img; };
         img.src = srcOf(sym);
       });
+      // pre-warm the metallic back-face medallions off the critical path
+      setTimeout(function () { keys.forEach(function (sym) { self._backFace(sym); }); }, 180);
+    }
+
+    /* Off-screen metallic back face for a coin (cached per symbol). */
+    _backFace(sym) {
+      if (this._backs[sym]) return this._backs[sym];
+      const d = (CH.COINS && CH.COINS[sym]) || {};
+      const col = hexRgb(d.color || '#FFC83D');
+      const short = d.short || sym;
+      const S = 480, cv = document.createElement('canvas');
+      cv.width = S; cv.height = S;
+      const g = cv.getContext('2d');
+      const R = S / 2, cx = R, cy = R;
+      // base metal disc
+      let gr = g.createRadialGradient(cx - R * 0.32, cy - R * 0.38, R * 0.04, cx, cy, R * 1.04);
+      gr.addColorStop(0, rgba(mixRgb(col, WHITE, 0.55)));
+      gr.addColorStop(0.28, rgba(mixRgb(col, WHITE, 0.18)));
+      gr.addColorStop(0.55, rgba(mixRgb(col, BLACK, 0.12)));
+      gr.addColorStop(0.82, rgba(mixRgb(col, BLACK, 0.52)));
+      gr.addColorStop(1, rgba(mixRgb(col, BLACK, 0.74)));
+      g.beginPath(); g.arc(cx, cy, R - 1, 0, TAU); g.fillStyle = gr; g.fill();
+      // rim bevel rings
+      for (let k = 0; k < 4; k++) {
+        g.beginPath(); g.arc(cx, cy, R * (0.955 - k * 0.03), 0, TAU);
+        g.strokeStyle = k % 2 ? 'rgba(255,255,255,0.28)' : 'rgba(0,0,0,0.32)';
+        g.lineWidth = R * 0.012;
+        g.stroke();
+      }
+      // reeding ticks around the rim
+      g.lineCap = 'round';
+      const ticks = 80;
+      for (let i = 0; i < ticks; i++) {
+        const a = (i / ticks) * TAU;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        g.beginPath();
+        g.moveTo(cx + ca * R * 0.84, cy + sa * R * 0.84);
+        g.lineTo(cx + ca * R * 0.925, cy + sa * R * 0.925);
+        g.strokeStyle = 'rgba(0,0,0,0.26)'; g.lineWidth = R * 0.018; g.stroke();
+        g.beginPath();
+        g.moveTo(cx + ca * R * 0.84 - 1.5, cy + sa * R * 0.84 - 1.5);
+        g.lineTo(cx + ca * R * 0.925 - 1.5, cy + sa * R * 0.925 - 1.5);
+        g.strokeStyle = 'rgba(255,255,255,0.2)'; g.lineWidth = R * 0.008; g.stroke();
+      }
+      // inner plate
+      const pr = R * 0.70;
+      gr = g.createRadialGradient(cx - pr * 0.3, cy - pr * 0.35, pr * 0.05, cx, cy, pr * 1.05);
+      gr.addColorStop(0, rgba(mixRgb(col, WHITE, 0.16)));
+      gr.addColorStop(0.5, rgba(mixRgb(col, BLACK, 0.26)));
+      gr.addColorStop(1, rgba(mixRgb(col, BLACK, 0.66)));
+      g.beginPath(); g.arc(cx, cy, pr, 0, TAU); g.fillStyle = gr; g.fill();
+      g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = R * 0.016; g.stroke();
+      g.beginPath(); g.arc(cx, cy, pr - R * 0.014, 0, TAU);
+      g.strokeStyle = 'rgba(255,255,255,0.25)'; g.lineWidth = R * 0.007; g.stroke();
+      // guilloche rings
+      for (let k = 1; k <= 3; k++) {
+        g.beginPath(); g.arc(cx, cy, pr * (0.52 + k * 0.11), 0, TAU);
+        g.strokeStyle = k % 2 ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.20)';
+        g.lineWidth = R * 0.006; g.stroke();
+      }
+      // arc lettering
+      const arcText = function (txt, radius, centerAng, spread, size2, fill, flip) {
+        g.font = '800 ' + Math.round(size2) + 'px Pretendard, system-ui, sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = fill;
+        const n = txt.length;
+        for (let k = 0; k < n; k++) {
+          const f = n === 1 ? 0 : (k / (n - 1) - 0.5);
+          const ang = flip ? centerAng - f * spread : centerAng + f * spread;
+          g.save();
+          g.translate(cx + Math.cos(ang) * radius, cy + Math.sin(ang) * radius);
+          g.rotate(ang + (flip ? -Math.PI / 2 : Math.PI / 2));
+          g.fillText(txt[k], 0, 0);
+          g.restore();
+        }
+      };
+      arcText('COIN HUNTER', R * 0.875, -Math.PI / 2, 1.55, R * 0.105, rgba(mixRgb(col, BLACK, 0.5), 0.85), false);
+      arcText('2026', R * 0.875, Math.PI / 2, 0.5, R * 0.105, rgba(mixRgb(col, WHITE, 0.55), 0.8), true);
+      // engraved symbol
+      const size = short.length <= 2 ? R * 0.66 : (short.length === 3 ? R * 0.52 : R * 0.4);
+      g.font = '900 ' + Math.round(size) + 'px Pretendard, "Arial Black", system-ui, sans-serif';
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillStyle = rgba(mixRgb(col, BLACK, 0.62), 0.9);
+      g.fillText(short, cx, cy + size * 0.07);
+      const tg = g.createLinearGradient(0, cy - size * 0.55, 0, cy + size * 0.55);
+      tg.addColorStop(0, rgba(mixRgb(col, WHITE, 0.78), 0.95));
+      tg.addColorStop(0.55, rgba(mixRgb(col, WHITE, 0.25), 0.85));
+      tg.addColorStop(1, rgba(col, 0.55));
+      g.fillStyle = tg;
+      g.fillText(short, cx, cy - size * 0.02);
+      // small diamonds above / below the symbol
+      const diamond = function (x, y, s2, fill) {
+        g.beginPath(); g.moveTo(x, y - s2); g.lineTo(x + s2 * 0.7, y); g.lineTo(x, y + s2); g.lineTo(x - s2 * 0.7, y); g.closePath();
+        g.fillStyle = fill; g.fill();
+      };
+      diamond(cx, cy - pr * 0.8, R * 0.032, rgba(mixRgb(col, BLACK, 0.45), 0.8));
+      diamond(cx, cy + pr * 0.8, R * 0.032, rgba(mixRgb(col, WHITE, 0.55), 0.85));
+      this._backs[sym] = cv;
+      return cv;
+    }
+
+    /* Draw one coin as a spinning 3D disc (Y-axis rotation) on Canvas 2D. */
+    _drawCoin3D(ctx, cx, cy, r, coin, theta, dim) {
+      const d = (CH.COINS && CH.COINS[coin.sym]) || {};
+      const col = hexRgb(d.color || '#FFC83D');
+      const T = r * 0.24;                       // coin thickness (px)
+      const c = Math.cos(theta), s = Math.sin(theta);
+      const ac = Math.abs(c), as = Math.abs(s);
+      const front = c >= 0;                     // front image faces the viewer
+      const off = (T / 2) * s;                  // projected offset between the two faces
+      const a = r * ac;                         // face half-width (cos foreshortening)
+      const fx = cx + (front ? off : -off);     // centre of the visible face
+      const leftCx = cx - Math.abs(off), rightCx = cx + Math.abs(off);
+
+      ctx.save();
+      // ---- metallic rim / side wall ----
+      ctx.save();
+      hullPath(ctx, leftCx, rightCx, cy, a, r);
+      ctx.clip();
+      const xL = leftCx - a, xR = rightCx + a;
+      const w = (xR - xL) + 4, x0 = xL - 2, y0 = cy - r - 2, hh = r * 2 + 4;
+      let gr = ctx.createLinearGradient(xL, 0, xR, 0);
+      gr.addColorStop(0, rgba(mixRgb(col, WHITE, 0.58)));
+      gr.addColorStop(0.2, rgba(mixRgb(col, WHITE, 0.2)));
+      gr.addColorStop(0.5, rgba(mixRgb(col, BLACK, 0.05)));
+      gr.addColorStop(0.78, rgba(mixRgb(col, BLACK, 0.36)));
+      gr.addColorStop(1, rgba(mixRgb(col, BLACK, 0.62)));
+      ctx.fillStyle = gr;
+      ctx.fillRect(x0, y0, w, hh);
+      const vg = ctx.createLinearGradient(0, cy - r, 0, cy + r);
+      vg.addColorStop(0, 'rgba(255,255,255,0.5)');
+      vg.addColorStop(0.2, 'rgba(255,255,255,0.06)');
+      vg.addColorStop(0.55, 'rgba(0,0,0,0)');
+      vg.addColorStop(0.82, 'rgba(0,0,0,0.3)');
+      vg.addColorStop(1, 'rgba(0,0,0,0.55)');
+      ctx.fillStyle = vg;
+      ctx.fillRect(x0, y0, w, hh);
+      // reeded edge teeth (grooves across the thickness)
+      if (T * as > 0.8 && r > 9) {
+        const step = Math.max(2.6, r * 0.09);
+        const n = Math.ceil((2 * r) / step);
+        const alpha = clamp(as * 1.2, 0, 1) * 0.55;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        for (let k = 1; k < n; k++) {
+          const yy = cy - r + k * step;
+          const dy = (yy - cy) / r;
+          const hw = a * Math.sqrt(Math.max(0, 1 - dy * dy));
+          ctx.moveTo(leftCx - hw + 0.5, yy); ctx.lineTo(rightCx + hw - 0.5, yy);
+        }
+        ctx.strokeStyle = 'rgba(0,0,0,' + (alpha * 0.62).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.9, step * 0.34);
+        ctx.stroke();
+        ctx.beginPath();
+        for (let k = 1; k < n; k++) {
+          const yy = cy - r + k * step - step * 0.32;
+          const dy = (yy - cy) / r;
+          const hw = a * Math.sqrt(Math.max(0, 1 - dy * dy));
+          ctx.moveTo(leftCx - hw + 0.5, yy); ctx.lineTo(rightCx + hw - 0.5, yy);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,' + (alpha * 0.6).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.7, step * 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // ---- visible face: front PNG image or metallic back medallion ----
+      if (ac > 0.015) {
+        const rx = Math.max(a, 0.01);
+        ctx.save();
+        ctx.beginPath(); ctx.ellipse(fx, cy, rx, r, 0, 0, TAU); ctx.clip();
+        ctx.translate(fx, cy);
+        ctx.scale(ac, 1);
+        ctx.fillStyle = rgba(mixRgb(col, BLACK, 0.15));
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        if (front) {
+          const img = this.images[coin.sym];
+          if (img) ctx.drawImage(img, -r, -r, r * 2, r * 2);
+        } else {
+          const bc = this._backFace(coin.sym);
+          if (bc) ctx.drawImage(bc, -r, -r, r * 2, r * 2);
+        }
+        // diagonal specular sweep following the spin
+        const sx = Math.sin(theta) * r * 0.95;
+        const bw = r * 0.62;
+        const sg = ctx.createLinearGradient(sx - bw, -r, sx + bw, r);
+        sg.addColorStop(0, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.42, 'rgba(255,255,255,0)');
+        sg.addColorStop(0.5, 'rgba(255,255,255,0.32)');
+        sg.addColorStop(0.58, 'rgba(255,255,255,0)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.restore();
+        ctx.restore();
+        // face edge bevel
+        ctx.beginPath(); ctx.ellipse(fx, cy, rx, r, 0, 0, TAU);
+        ctx.strokeStyle = 'rgba(0,0,0,0.42)'; ctx.lineWidth = Math.max(1, r * 0.022); ctx.stroke();
+        if (a > 2) {
+          ctx.beginPath(); ctx.ellipse(fx, cy, Math.max(a - r * 0.03, 0.01), r - r * 0.02, 0, 0, TAU);
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = Math.max(0.8, r * 0.015); ctx.stroke();
+        }
+      }
+      // outer contour
+      hullPath(ctx, leftCx, rightCx, cy, a, r);
+      ctx.strokeStyle = 'rgba(0,0,0,0.4)'; ctx.lineWidth = Math.max(1, r * 0.018); ctx.stroke();
+      // out of reach → slightly dimmed
+      if (dim) {
+        hullPath(ctx, leftCx, rightCx, cy, a, r);
+        ctx.fillStyle = 'rgba(6,14,20,0.28)'; ctx.fill();
+      }
+      ctx.restore();
     }
 
     _resize() {
@@ -432,35 +673,10 @@
         ctx.fill();
         ctx.filter = 'none';
 
-        // outer coin ring
+        // spinning 3D coin (Y-axis rotation, metallic rim, reeded edge, back face)
         const ringR = v.r;
-        const grd = ctx.createLinearGradient(cx - ringR, cy - ringR, cx + ringR, cy + ringR);
-        grd.addColorStop(0, '#FFE28A'); grd.addColorStop(0.5, '#F5B400'); grd.addColorStop(1, '#B97A00');
-        ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, TAU);
-        ctx.fillStyle = v.inReach ? grd : 'rgba(120,130,140,.55)';
-        ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = v.r * 0.35; ctx.shadowOffsetY = v.r * 0.12;
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-        ctx.beginPath(); ctx.arc(cx, cy, ringR, 0, TAU);
-        ctx.strokeStyle = v.inReach ? 'rgba(255,255,255,.9)' : 'rgba(255,255,255,.45)';
-        ctx.lineWidth = Math.max(1.5, v.r * 0.05);
-        ctx.stroke();
-
-        // coin face (spin illusion)
-        const img = this.images[c.sym];
-        const spin = 0.72 + 0.28 * Math.abs(Math.cos(t * 1.25 + (c.phase || 0)));
-        const ir = ringR * 0.86;
-        ctx.save();
-        ctx.translate(cx, cy);
-        ctx.scale(spin, 1);
-        ctx.beginPath(); ctx.arc(0, 0, ir, 0, TAU); ctx.clip();
-        if (img) ctx.drawImage(img, -ir, -ir, ir * 2, ir * 2);
-        else { ctx.fillStyle = '#F5B400'; ctx.fillRect(-ir, -ir, ir * 2, ir * 2); }
-        // glass highlight
-        const hl = ctx.createLinearGradient(-ir, -ir, ir * 0.4, ir * 0.6);
-        hl.addColorStop(0, 'rgba(255,255,255,.35)'); hl.addColorStop(0.45, 'rgba(255,255,255,0)');
-        ctx.fillStyle = hl; ctx.fillRect(-ir, -ir, ir * 2, ir * 2);
-        ctx.restore();
+        const theta = t * 1.45 + (c.phase || 0) + i * 0.37;
+        this._drawCoin3D(ctx, cx, cy, ringR, c, theta, !v.inReach);
 
         if (!v.inReach) {
           // lock badge

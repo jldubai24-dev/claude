@@ -178,7 +178,7 @@
       sugHint: '버튼을 누른 뒤 열리는 시트에 내용을 이어서 적어 주세요.',
       close: '닫기',
 
-      cn_CHC: 'Coin Hunter', cn_ABBC: 'ABBC Coin', cn_TYSLIN: 'Tyslin', cn_DION: 'Dion Coin', cn_ETH: 'Ethereum', cn_BTC: 'Bitcoin',
+      cn_CHC: 'Coin Hunter', cn_ETH: 'Ethereum', cn_BTC: 'Bitcoin',
       cn_XRP: 'XRP', cn_USDT: 'Tether', cn_BNB: 'BNB', cn_SOL: 'Solana', cn_ADA: 'Cardano', cn_DOGE: 'Dogecoin', cn_TRX: 'TRON', cn_LINK: 'Chainlink',
       cn_USDC: 'USD Coin', cn_ZEC: 'Zcash', cn_HYPE: 'Hyperliquid',
       grpMain: '주요 코인 13', grpHunter: 'Coin Hunter · 2018 파트너 코인',
@@ -395,7 +395,7 @@
       sugHint: 'After tapping the button, add your note in the sheet.',
       close: 'Close',
 
-      cn_CHC: 'Coin Hunter', cn_ABBC: 'ABBC Coin', cn_TYSLIN: 'Tyslin', cn_DION: 'Dion Coin', cn_ETH: 'Ethereum', cn_BTC: 'Bitcoin',
+      cn_CHC: 'Coin Hunter', cn_ETH: 'Ethereum', cn_BTC: 'Bitcoin',
       cn_XRP: 'XRP', cn_USDT: 'Tether', cn_BNB: 'BNB', cn_SOL: 'Solana', cn_ADA: 'Cardano', cn_DOGE: 'Dogecoin', cn_TRX: 'TRON', cn_LINK: 'Chainlink',
       cn_USDC: 'USD Coin', cn_ZEC: 'Zcash', cn_HYPE: 'Hyperliquid',
       grpMain: 'Top 13 coins', grpHunter: 'Coin Hunter · 2018 partner coins',
