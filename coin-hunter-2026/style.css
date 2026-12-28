@@ -592,3 +592,101 @@ details.air .ai-links a { font-size: 11px; font-weight: 700; padding: 6px 10px; 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001s !important; transition-duration: .001s !important; }
 }
+
+/* ========================================================= TESTNET · WEB3 · TREASURY ========================================================= */
+.tnet-seg { display: flex; gap: 6px; margin: 4px 0 10px; }
+.tnet-seg button { flex: 1; min-width: 0; min-height: 48px; padding: 6px 8px; border-radius: 12px; background: var(--card-2); border: 1.5px solid var(--line); color: var(--text-2); font-size: 12px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; line-height: 1.25; }
+.tnet-seg button small { font-size: 10px; font-weight: 600; color: var(--muted); }
+.tnet-seg button.on { background: var(--teal-soft); border-color: var(--teal-2); color: var(--teal-ink); }
+.tnet-seg button.on small { color: var(--teal); }
+.tnet-meta { display: flex; flex-direction: column; gap: 4px; padding: 9px 11px; border-radius: 12px; background: var(--card-2); }
+.tnet-row { display: flex; align-items: baseline; gap: 8px; font-size: 11px; }
+.tnet-row small { flex: none; width: 78px; color: var(--muted); font-weight: 600; }
+.tnet-row b { min-width: 0; font-size: 11px; font-weight: 700; word-break: break-all; }
+.tnet-support { margin: 8px 0 0; font-size: 11.5px; font-weight: 600; color: var(--text-2); line-height: 1.45; word-break: keep-all; }
+.tnet-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tnet-link { display: inline-flex; align-items: center; min-height: 38px; padding: 0 11px; border-radius: 10px; background: var(--teal-soft); color: var(--teal); font-size: 11.5px; font-weight: 700; }
+.tnet-treasury { margin-top: 10px; padding: 10px 11px; border-radius: 12px; background: var(--gold-soft); }
+.tt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tt-head small { font-size: 10.5px; font-weight: 700; color: #8A6200; line-height: 1.35; min-width: 0; word-break: keep-all; }
+.copy-btn { min-height: 34px; padding: 0 11px; border-radius: 9px; background: #fff; color: #8A6200; font-size: 11px; font-weight: 800; flex: none; }
+.tnet-addr { display: block; margin-top: 4px; font-size: 11.5px; color: var(--text); word-break: break-all; }
+.tnet-treasury .bind-note { color: #6B5717; }
+.tnet-mainnet { margin-top: 10px; padding-top: 6px; border-top: 1px solid var(--line); }
+.tnet-mainnet summary { min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; list-style: none; font-size: 12px; font-weight: 800; color: var(--text-2); }
+.tnet-mainnet summary::-webkit-details-marker { display: none; }
+.tnet-mainnet summary::after { content: '▾'; color: var(--muted); flex: none; }
+.mn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.mn-row:last-of-type { border-bottom: none; }
+.mn-t { flex: 1 1 44%; min-width: 0; display: flex; flex-direction: column; }
+.mn-t b { font-size: 12px; font-weight: 800; }
+.mn-t small { font-size: 10px; color: var(--muted); }
+.mn-a { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.mn-btn { min-height: 38px; padding: 0 11px; border-radius: 10px; background: var(--teal); color: #fff; font-size: 11px; font-weight: 700; }
+.mn-btn:disabled { opacity: .6; }
+.mn-out { flex-basis: 100%; font-size: 11px; font-weight: 600; color: var(--muted); line-height: 1.4; word-break: keep-all; }
+.mn-out.ok { color: var(--teal); }
+.mn-out.err { color: #C4282E; }
+
+.web3-box { margin-top: 12px; padding: 11px; border-radius: 14px; background: var(--card-2); border: 1px solid var(--line); }
+.web3-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.web3-head b { font-size: 12.5px; font-weight: 800; }
+.web3-btn-row { display: flex; gap: 6px; }
+.web3-btn { flex: 1; min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 12px; background: var(--teal-grad); color: #fff; font-size: 12.5px; font-weight: 800; }
+.web3-btn:disabled { opacity: .65; }
+.web3-ghost { min-height: 44px; padding: 0 11px; border-radius: 12px; background: #E9EEF2; color: var(--text-2); font-size: 11.5px; font-weight: 700; flex: none; }
+.web3-msg { margin: 7px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); word-break: keep-all; }
+.web3-msg.ok { color: var(--teal); }
+.web3-msg.warn { color: #C4282E; }
+.onchain-box { margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--text-2); word-break: keep-all; }
+.onchain-box.ok { color: var(--teal); border-color: var(--teal-2); }
+.onchain-box.warn { color: #C4282E; }
+.onchain-box small { display: block; margin-top: 2px; font-size: 10px; font-weight: 600; color: var(--muted); }
+
+.tnet-pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tnet-pill { display: inline-flex; align-items: center; min-height: 28px; padding: 0 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+.tnet-pill.bsc { background: var(--gold-soft); color: #8A6200; }
+.tnet-pill.base { background: #E8F0FF; color: #1D4FD7; }
+.tnet-note { line-height: 1.55; }
+.tnet-note b { color: var(--text-2); }
+.tnet-warn-txt { display: block; margin-top: 3px; color: #C4282E; font-weight: 700; }
+.tnet-sim-note { margin-top: 2px; }
+
+.tx-meta { display: flex; align-items: center; gap: 4px; margin: 2px 0 1px; flex-wrap: wrap; }
+.tx-net { display: inline-flex; align-items: center; height: 18px; padding: 0 6px; border-radius: 99px; font-size: 9.5px; font-weight: 800; background: var(--gold-soft); color: #8A6200; }
+.tx-net.base { background: #E8F0FF; color: #1D4FD7; }
+.tx-mode { font-size: 9.5px; font-weight: 700; color: var(--muted); }
+.tx-t small.tx-hash { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+.tx-link { display: inline-flex; align-items: center; min-height: 28px; font-size: 10.5px; font-weight: 800; color: var(--teal); }
+
+.ad-field { display: block; margin: 8px 0 2px; }
+.ad-field > span { display: block; font-size: 11.5px; font-weight: 700; color: var(--text-2); margin-bottom: 5px; word-break: keep-all; }
+.ad-tre-row { display: flex; gap: 6px; align-items: center; }
+.ad-tre-in { flex: 1; min-width: 0; height: 38px; text-align: left; padding: 0 8px; font-size: 10.5px; }
+.ad-faucets { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.ad-faucet { display: flex; align-items: center; min-height: 40px; padding: 0 11px; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-size: 11.5px; font-weight: 700; color: var(--text-2); }
+
+.b2b-tr-row { padding: 9px 0; border-bottom: 1px dashed var(--line); }
+.b2b-tr-row:last-of-type { border-bottom: none; }
+.btr-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.btr-head small { font-size: 11px; font-weight: 700; color: var(--text-2); word-break: keep-all; }
+.b2b-addr-row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 12px; background: var(--gold-soft); }
+.b2b-addr-row b { flex: 1; min-width: 0; font-size: 11px; word-break: break-all; }
+
+@media (prefers-color-scheme: dark) {
+  .tnet-seg button { background: #0F1920; border-color: #24323D; color: #C3CFD8; }
+  .tnet-seg button.on { background: #103238; border-color: #2C9CA0; color: #9FE4E4; }
+  .tnet-meta, .web3-box, .onchain-box, .ad-faucet { background: #0F1920; border-color: #24323D; color: var(--text); }
+  .onchain-box.ok { color: #5FD3D3; }
+  .web3-ghost { background: #1A2730; color: #A9B7C2; }
+  .tnet-treasury, .b2b-addr-row { background: #33290E; }
+  .tnet-treasury .bind-note { color: #E3C77B; }
+  .tt-head small, .copy-btn { color: #F3C65A; }
+  .copy-btn { background: #1A2730; }
+  .tnet-pill.bsc, .tx-net { background: #33290E; color: #F3C65A; }
+  .tnet-pill.base, .tx-net.base { background: #17264A; color: #8FB4FF; }
+  .tnet-link { background: #103238; color: #6CC9CB; }
+  .mn-btn { background: #0E7F86; }
+  .mn-out.ok { color: #5FD3D3; }
+  .ad-field > span { color: #C3CFD8; }
+}

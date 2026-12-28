@@ -107,6 +107,67 @@
   ];
   const CAP_BASE = { CHC: 220, BTC: 0.0008, ETH: 0.008, BNB: 0.04, SOL: 0.25, HYPE: 1.6, XRP: 12, LINK: 2, ZEC: 1.2, ADA: 50, TRX: 90, DOGE: 150, USDC: 30, USDT: 30 };
 
+  /* ---------- testnets · mainnets · official receiving (treasury) wallets ---------- */
+  /* One EVM address works on both the testnet and the mainnet of its chain family.
+     BSC/BEP-20 (Testnet 97 / Mainnet 56) and Base (Sepolia 84532 / Mainnet 8453) use separate wallets. */
+  const DEFAULT_TREASURY = {
+    bsc: '0xAb6F8f039e282A04062eb0d428d4cAc3803e6631',
+    base: '0xbB628dfD52C304261CA2cc61A493FfaBA77EF291'
+  };
+  const TESTNET_ORDER = ['bsc-testnet', 'base-sepolia'];
+  const TESTNETS = {
+    'bsc-testnet': {
+      id: 'bsc-testnet', family: 'bsc', name: 'BSC Testnet', badgeShort: '🟡 BSC Testnet', badge: '🟡 BSC Testnet (BEP-20)',
+      chainId: 97, chainIdHex: '0x61', chainName: 'BSC Testnet (BEP-20)',
+      rpc: 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', rpcHost: 'data-seed-prebsc-1-s1.bnbchain.org:8545',
+      nativeSymbol: 'tBNB', explorer: 'https://testnet.bscscan.com', explorerName: 'BscScan Testnet',
+      faucet: 'https://www.bnbchain.org/en/testnet-faucet', usdc: null, usdcDec: 6,
+      gasFeeKey: 'redeemFeeBsc', supportKey: 'tnetSupportBsc', pillKey: 'tnetPillBscFmt', trTitleKey: 'trTitleBsc',
+      mainnet: 'bsc-mainnet'
+    },
+    'base-sepolia': {
+      id: 'base-sepolia', family: 'base', name: 'Base Sepolia', badgeShort: '🔵 Base Sepolia', badge: '🔵 Base Sepolia',
+      chainId: 84532, chainIdHex: '0x14a34', chainName: 'Base Sepolia Testnet',
+      rpc: 'https://sepolia.base.org', rpcHost: 'sepolia.base.org',
+      nativeSymbol: 'ETH', explorer: 'https://sepolia.basescan.org', explorerName: 'BaseScan Sepolia',
+      faucet: 'https://portal.cdp.coinbase.com/products/faucet',
+      usdc: '0x036CbD53842c5426634e7929541eC2318f3dCF7e', usdcDec: 6,
+      gasFeeKey: 'redeemFeeBase', supportKey: 'tnetSupportBase', pillKey: 'tnetPillBaseFmt', trTitleKey: 'trTitleBase',
+      mainnet: 'base-mainnet'
+    }
+  };
+  const MAINNET_ORDER = ['bsc-mainnet', 'base-mainnet'];
+  const MAINNETS = {
+    'bsc-mainnet': {
+      id: 'bsc-mainnet', family: 'bsc', name: 'BSC Mainnet', badge: '🟡 BSC Mainnet',
+      chainId: 56, chainIdHex: '0x38', chainName: 'BNB Smart Chain',
+      rpc: 'https://bsc-dataseed.binance.org', nativeSymbol: 'BNB',
+      explorer: 'https://bscscan.com', explorerName: 'BscScan',
+      stable: { sym: 'USDT', contract: '0x55d398326f99059fF775485246999027B3197955', dec: 18 }
+    },
+    'base-mainnet': {
+      id: 'base-mainnet', family: 'base', name: 'Base Mainnet', badge: '🔵 Base Mainnet',
+      chainId: 8453, chainIdHex: '0x2105', chainName: 'Base',
+      rpc: 'https://mainnet.base.org', nativeSymbol: 'ETH',
+      explorer: 'https://basescan.org', explorerName: 'BaseScan',
+      stable: { sym: 'USDC', contract: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', dec: 6 }
+    }
+  };
+  /* coin support per testnet: native | bep20 | erc20 | usdc | bridge | none */
+  const COIN_SUPPORT = {
+    'bsc-testnet': {
+      BTC: 'bep20', ETH: 'bep20', BNB: 'native', SOL: 'bep20', HYPE: 'bridge', XRP: 'bep20', LINK: 'bep20', ZEC: 'bridge',
+      ADA: 'bep20', TRX: 'bep20', DOGE: 'bep20', USDC: 'bep20', USDT: 'bep20', CHC: 'bep20'
+    },
+    'base-sepolia': {
+      BTC: 'erc20', ETH: 'native', BNB: 'none', SOL: 'erc20', HYPE: 'none', XRP: 'erc20', LINK: 'erc20', ZEC: 'none',
+      ADA: 'erc20', TRX: 'erc20', DOGE: 'erc20', USDC: 'usdc', USDT: 'erc20', CHC: 'erc20'
+    }
+  };
+  CH.TESTNETS = TESTNETS; CH.TESTNET_ORDER = TESTNET_ORDER;
+  CH.MAINNETS = MAINNETS; CH.MAINNET_ORDER = MAINNET_ORDER;
+  CH.COIN_SUPPORT = COIN_SUPPORT; CH.DEFAULT_TREASURY = DEFAULT_TREASURY;
+
   /* ---------- state ---------- */
   function todayKey() {
     const d = new Date();
@@ -130,13 +191,24 @@
         week: { on: false, type: 'count', value: 50 },
         month: { on: false, type: 'count', value: 200 }
       },
-      sec: { oneWallet: true, kyc: false }
+      sec: { oneWallet: true, kyc: false },
+      defaultTestnet: 'bsc-testnet',
+      treasury: { bsc: DEFAULT_TREASURY.bsc, base: DEFAULT_TREASURY.base }
     },
     deviceId: '',
     wallet: { address: null, boundAt: 0, device: null },
     limits: { day: null, week: null, month: null },
     poolUsed: 0,
     tx: [],
+    /* selected testnet (ch.testnet) + web3 wallet + on-chain/mainnet balance read states */
+    testnet: 'bsc-testnet',
+    web3: { hasProvider: false, address: null, chainId: null, busy: false, msg: '', bindRes: '', at: 0 },
+    onchain: { status: 'idle', testnet: null, address: null, native: null, usdc: null, at: 0, err: '' },
+    mainnet: {
+      'bsc-mainnet': { status: 'idle', native: '', stable: '', at: 0, err: '' },
+      'base-mainnet': { status: 'idle', native: '', stable: '', at: 0, err: '' }
+    },
+    mnOpen: false,
     /* GPS + demo walk offset (meters east/north from the base point) */
     gps: { on: false, lat: null, lng: null, acc: 0, at: 0, watchId: null },
     walk: { x: 0, y: 0 }
@@ -168,6 +240,8 @@
     const tx = S.get('tx', []);
     state.tx = Array.isArray(tx) ? tx : [];
     loadAdmin();
+    const savedNet = S.get('testnet', null);
+    state.testnet = TESTNETS[savedNet] ? savedNet : state.admin.defaultTestnet;
   }
 
   /* ---------- admin settings (ch.admin.*) ---------- */
@@ -217,6 +291,14 @@
     state.wallet.device = (typeof S.get('wallet.device', null) === 'string' && S.get('wallet.device', null)) || null;
     A.sec.oneWallet = S.get('admin.sec.oneWallet', true) !== false;
     A.sec.kyc = S.get('admin.sec.kyc', false) === true;
+    const savedDefault = S.get('admin.testnet', 'bsc-testnet');
+    A.defaultTestnet = TESTNETS[savedDefault] ? savedDefault : 'bsc-testnet';
+    const tb = S.get('admin.treasury.bsc', null);
+    const ta = S.get('admin.treasury.base', null);
+    A.treasury = {
+      bsc: (typeof tb === 'string' && /^0x[a-fA-F0-9]{40}$/.test(tb)) ? tb : DEFAULT_TREASURY.bsc,
+      base: (typeof ta === 'string' && /^0x[a-fA-F0-9]{40}$/.test(ta)) ? ta : DEFAULT_TREASURY.base
+    };
   }
   function saveAdminNum(key, v) { S.set('admin.' + key, v); }
   function adminCoin(sym) { return state.admin.coins[sym] || { amt: 1, w: 1, on: true }; }
@@ -429,6 +511,372 @@
     S.remove('wallet.address'); S.remove('wallet.boundAt'); S.remove('wallet.device');
     renderWalletAll();
     if (!$('adminSheet').hidden) renderAdmin();
+  }
+
+  /* ========================================================= TESTNETS · WEB3 WALLET · OFFICIAL TREASURY ========================================================= */
+  const TINY_WEI = 100000000000000; /* 0.0001 native token */
+  function currentTestnet() { return TESTNETS[state.testnet] || TESTNETS['bsc-testnet']; }
+  function treasuryFor(netId) {
+    const fam = String(netId || '').indexOf('bsc') === 0 ? 'bsc' : 'base';
+    const trs = state.admin && state.admin.treasury;
+    const v = trs && trs[fam];
+    return (typeof v === 'string' && /^0x[a-fA-F0-9]{40}$/.test(v)) ? v : DEFAULT_TREASURY[fam];
+  }
+  function coinSupport(netId, sym) { const m = COIN_SUPPORT[netId]; return (m && m[sym]) || 'none'; }
+  function supportedCoins(netId) { return COIN_KEYS.filter(function (s) { return coinSupport(netId, s) !== 'none'; }); }
+  function errCode(e) {
+    if (!e) return null;
+    if (typeof e.code === 'number') return e.code;
+    if (e.data && e.data.originalError && typeof e.data.originalError.code === 'number') return e.data.originalError.code;
+    return null;
+  }
+  function hasEth() {
+    try { return typeof window !== 'undefined' && !!window.ethereum && typeof window.ethereum.request === 'function'; } catch (e) { return false; }
+  }
+  function web3Request(method, params) { return window.ethereum.request({ method: method, params: params || [] }); }
+  function pad32(addr) { return String(addr).replace(/^0x/i, '').toLowerCase().padStart(64, '0'); }
+  function fmtUnits(hex, dec, maxFrac) {
+    try {
+      if (!hex || hex === '0x') return '0';
+      const v = BigInt(hex);
+      const base = 10n ** BigInt(dec);
+      const whole = v / base;
+      const frac = v % base;
+      const digits = maxFrac || 4;
+      if (frac === 0n) return whole.toString();
+      const scaled = (frac * (10n ** BigInt(digits))) / base;
+      const fs = scaled.toString().padStart(digits, '0').replace(/0+$/, '');
+      return whole.toString() + (fs ? '.' + fs : '');
+    } catch (e) { return '0'; }
+  }
+  function rpcCall(url, method, params, timeoutMs) {
+    const ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs || 5000) : null;
+    const opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: Math.floor(Math.random() * 1e9), method: method, params: params || [] }) };
+    if (ctrl) opts.signal = ctrl.signal;
+    return fetch(url, opts).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (j) {
+      if (j && j.error) throw new Error(j.error.message || 'rpc error');
+      return j ? j.result : null;
+    }).then(function (r) { if (timer) clearTimeout(timer); return r; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function testnetTxHash(seed) {
+    let out = '';
+    for (let i = 0; i < 8; i++) {
+      let y = hashStr(String(seed) + ':' + i) >>> 0;
+      y = Math.imul(y ^ (y >>> 16), 0x85ebca6b) >>> 0;
+      y = Math.imul(y ^ (y >>> 13), 0xc2b2ae35) >>> 0;
+      y = (y ^ (y >>> 16)) >>> 0;
+      out += y.toString(16).padStart(8, '0');
+    }
+    return '0x' + out;
+  }
+  function fallbackCopy(txt) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { ta.setSelectionRange(0, txt.length); } catch (e) {}
+      const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
+    } catch (e) { return false; }
+  }
+  function copyText(txt) {
+    const ok = function () { toast(tr('trCopied')); CH.Audio.play('tap'); };
+    const bad = function () { toast(tr('trCopyFail')); };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(ok, function () { if (fallbackCopy(txt)) ok(); else bad(); });
+        return;
+      }
+    } catch (e) {}
+    if (fallbackCopy(txt)) ok(); else bad();
+  }
+
+  function chainParams(t) {
+    return {
+      chainId: t.chainIdHex, chainName: t.chainName,
+      nativeCurrency: { name: t.nativeSymbol, symbol: t.nativeSymbol, decimals: 18 },
+      rpcUrls: [t.rpc], blockExplorerUrls: [t.explorer]
+    };
+  }
+  function switchChainForTestnet(netId) {
+    const t = TESTNETS[netId];
+    if (!hasEth() || !t) return Promise.resolve({ ok: false, reason: 'noprovider' });
+    return web3Request('wallet_switchEthereumChain', [{ chainId: t.chainIdHex }]).then(function () {
+      state.web3.chainId = t.chainId;
+      return { ok: true, added: false };
+    }, function (e) {
+      if (errCode(e) === 4902) {
+        return web3Request('wallet_addEthereumChain', [chainParams(t)]).then(function () {
+          return web3Request('wallet_switchEthereumChain', [{ chainId: t.chainIdHex }]);
+        }).then(function () {
+          state.web3.chainId = t.chainId;
+          return { ok: true, added: true };
+        }, function (e2) {
+          return { ok: false, reason: errCode(e2) === 4001 ? 'rejected' : 'error' };
+        });
+      }
+      return { ok: false, reason: errCode(e) === 4001 ? 'rejected' : 'error' };
+    });
+  }
+
+  function connectWeb3() {
+    if (state.web3.busy) return Promise.resolve(false);
+    if (!hasEth()) {
+      state.web3.msg = 'noprovider';
+      renderWalletCard();
+      toast(tr('web3NoProvider')); CH.Audio.play('deny');
+      return Promise.resolve(false);
+    }
+    state.web3.busy = true; state.web3.msg = ''; state.web3.bindRes = '';
+    renderWalletCard();
+    return web3Request('eth_requestAccounts').then(function (accs) {
+      const addr = (Array.isArray(accs) && accs[0]) ? String(accs[0]) : '';
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) {
+        state.web3.busy = false; state.web3.msg = 'noaccount';
+        renderWalletCard(); CH.Audio.play('deny');
+        return false;
+      }
+      state.web3.address = addr; state.web3.at = Date.now(); state.web3.hasProvider = true;
+      const t = currentTestnet();
+      return switchChainForTestnet(t.id).then(function (sw) {
+        state.web3.msg = sw.ok ? (sw.added ? 'added' : 'switched') : (sw.reason === 'rejected' ? 'chainrejected' : 'chainerror');
+        if (!state.wallet.address) {
+          const ok = bindWallet(addr);
+          state.web3.bindRes = ok ? 'bound' : 'bindfail';
+        } else if (state.wallet.address.toLowerCase() === addr.toLowerCase()) {
+          state.web3.bindRes = 'same';
+        } else {
+          state.web3.bindRes = 'diff';
+        }
+        state.web3.busy = false;
+        try {
+          web3Request('eth_chainId').then(function (cid) {
+            const n = parseInt(cid, 16);
+            if (isFinite(n)) { state.web3.chainId = n; renderWalletCard(); }
+          }, function () {});
+        } catch (e) {}
+        renderWalletAll();
+        toast(tr('web3ConnectedToast', { addr: maskAddr(addr) }));
+        CH.Audio.play('upgrade');
+        refreshOnchain();
+        return true;
+      });
+    }).catch(function (e) {
+      state.web3.busy = false;
+      state.web3.msg = errCode(e) === 4001 ? 'rejected' : 'error';
+      renderWalletCard();
+      CH.Audio.play('deny');
+      return false;
+    });
+  }
+  function disconnectWeb3() {
+    state.web3.address = null; state.web3.chainId = null; state.web3.msg = ''; state.web3.bindRes = ''; state.web3.busy = false;
+    state.onchain = { status: hasEth() ? 'needconnect' : 'noprovider', testnet: state.testnet, address: null, native: null, usdc: null, at: 0, err: '' };
+    renderWalletCard();
+    toast(tr('web3DisconnectedToast'));
+    CH.Audio.play('tap');
+  }
+  function refreshOnchain() {
+    const t = currentTestnet();
+    if (!hasEth()) {
+      state.onchain = { status: 'noprovider', testnet: t.id, address: null, native: null, usdc: null, at: 0, err: '' };
+      renderWalletCard();
+      return Promise.resolve();
+    }
+    if (!state.web3.address) {
+      state.onchain = { status: 'needconnect', testnet: t.id, address: null, native: null, usdc: null, at: 0, err: '' };
+      renderWalletCard();
+      return Promise.resolve();
+    }
+    const addr = state.web3.address;
+    state.onchain = { status: 'loading', testnet: t.id, address: addr, native: null, usdc: null, at: Date.now(), err: '' };
+    renderWalletCard();
+    const jobs = [rpcCall(t.rpc, 'eth_getBalance', [addr, 'latest'], 5000)];
+    if (t.usdc) jobs.push(rpcCall(t.rpc, 'eth_call', [{ to: t.usdc, data: '0x70a08231' + pad32(addr) }, 'latest'], 5000));
+    else jobs.push(Promise.resolve(null));
+    return Promise.all(jobs).then(function (res) {
+      if (state.onchain.address !== addr || state.onchain.testnet !== t.id) return;
+      state.onchain.native = fmtUnits(res[0], 18, 4);
+      state.onchain.usdc = res[1] != null ? fmtUnits(res[1], t.usdcDec || 6, 4) : null;
+      state.onchain.status = 'ok';
+      state.onchain.at = Date.now();
+      renderWalletCard();
+    }).catch(function (e) {
+      if (state.onchain.address !== addr || state.onchain.testnet !== t.id) return;
+      state.onchain.status = 'offline';
+      state.onchain.err = String((e && e.message) || e || 'offline');
+      state.onchain.at = Date.now();
+      renderWalletCard();
+    });
+  }
+  function initWeb3() {
+    state.web3.hasProvider = hasEth();
+    if (!hasEth()) {
+      state.onchain = { status: 'noprovider', testnet: state.testnet, address: null, native: null, usdc: null, at: 0, err: '' };
+      return;
+    }
+    try {
+      if (typeof window.ethereum.on === 'function') {
+        window.ethereum.on('accountsChanged', function (accs) {
+          try {
+            const a = (Array.isArray(accs) && accs[0]) ? String(accs[0]) : null;
+            state.web3.address = a; state.web3.at = Date.now();
+            if (a) refreshOnchain();
+            else {
+              state.onchain = { status: 'needconnect', testnet: state.testnet, address: null, native: null, usdc: null, at: 0, err: '' };
+              renderWalletCard();
+            }
+          } catch (e) {}
+        });
+        window.ethereum.on('chainChanged', function (cid) {
+          try { const n = parseInt(cid, 16); if (isFinite(n)) state.web3.chainId = n; renderWalletCard(); } catch (e) {}
+        });
+      }
+    } catch (e) {}
+    let p;
+    try { p = web3Request('eth_accounts'); } catch (e) { p = null; }
+    if (!p || typeof p.then !== 'function') return;
+    p.then(function (accs) {
+      const a = (Array.isArray(accs) && accs[0]) ? String(accs[0]) : null;
+      if (a) {
+        state.web3.address = a; state.web3.at = Date.now();
+        return web3Request('eth_chainId').then(function (cid) {
+          const n = parseInt(cid, 16);
+          if (isFinite(n)) state.web3.chainId = n;
+        }, function () {});
+      }
+      state.onchain = { status: 'needconnect', testnet: state.testnet, address: null, native: null, usdc: null, at: 0, err: '' };
+      renderWalletCard();
+    }).then(function () {
+      if (state.web3.address) { renderWalletCard(); refreshOnchain(); }
+    }).catch(function () {});
+  }
+  function setTestnet(id, silent) {
+    if (!TESTNETS[id]) return false;
+    const changed = state.testnet !== id;
+    state.testnet = id;
+    S.set('testnet', id);
+    if (state.web3.address && hasEth()) {
+      switchChainForTestnet(id).then(function (sw) {
+        state.web3.msg = sw.ok ? (sw.added ? 'added' : 'switched') : (sw.reason === 'rejected' ? 'chainrejected' : 'chainerror');
+        renderWalletCard();
+        return refreshOnchain();
+      }).catch(function () { renderWalletCard(); });
+    } else {
+      state.onchain = { status: hasEth() ? 'needconnect' : 'noprovider', testnet: id, address: null, native: null, usdc: null, at: 0, err: '' };
+    }
+    renderTestnetCard(); renderWalletCard();
+    if (changed && !silent) toast(tr('web3SwitchedToast', { net: TESTNETS[id].badge }));
+    if (!silent) CH.Audio.play('tap');
+    return true;
+  }
+  function mainnetOutText(id) {
+    const m = MAINNETS[id];
+    const rec = (state.mainnet && state.mainnet[id]) || { status: 'idle' };
+    switch (rec.status) {
+      case 'loading': return tr('mnLoading');
+      case 'ok': return tr('mnBalFmt', { native: rec.native + ' ' + m.nativeSymbol, stable: rec.stable + ' ' + m.stable.sym });
+      case 'offline': return tr('mnOffline');
+      case 'needconnect': return tr('mnNeedConnect');
+      case 'noprovider': return tr('mnNoProvider');
+      default: return tr('mnIdle');
+    }
+  }
+  function updateMainnetRow(id) {
+    const out = $('mnOut-' + id), btn = $('mnBtn-' + id);
+    if (!out) return;
+    const rec = state.mainnet[id] || { status: 'idle' };
+    out.textContent = mainnetOutText(id);
+    out.className = 'mn-out' + (rec.status === 'ok' ? ' ok' : rec.status === 'offline' ? ' err' : '');
+    if (btn) { btn.disabled = rec.status === 'loading'; btn.textContent = rec.status === 'loading' ? tr('mnChecking') : tr('mnCheck'); }
+  }
+  function checkMainnet(id) {
+    const m = MAINNETS[id];
+    if (!m) return Promise.resolve();
+    const rec = state.mainnet[id];
+    if (!hasEth()) {
+      rec.status = 'noprovider'; updateMainnetRow(id);
+      toast(tr('mnNoProvider'));
+      return Promise.resolve();
+    }
+    if (!state.web3.address) {
+      rec.status = 'needconnect'; updateMainnetRow(id);
+      toast(tr('mnNeedConnect'));
+      return Promise.resolve();
+    }
+    rec.status = 'loading'; rec.native = ''; rec.stable = '';
+    updateMainnetRow(id);
+    const addr = treasuryFor(id);
+    const callData = '0x70a08231' + pad32(addr);
+    return Promise.all([
+      rpcCall(m.rpc, 'eth_getBalance', [addr, 'latest'], 6000),
+      rpcCall(m.rpc, 'eth_call', [{ to: m.stable.contract, data: callData }, 'latest'], 6000)
+    ]).then(function (res) {
+      rec.native = fmtUnits(res[0], 18, 5);
+      rec.stable = fmtUnits(res[1], m.stable.dec, 2);
+      rec.status = 'ok'; rec.at = Date.now();
+      if (state.mainnet[id] === rec) updateMainnetRow(id);
+    }).catch(function (e) {
+      rec.status = 'offline'; rec.err = String((e && e.message) || e || 'offline'); rec.at = Date.now();
+      if (state.mainnet[id] === rec) updateMainnetRow(id);
+    });
+  }
+  function testnetCardHtml() {
+    const t = currentTestnet();
+    const tpl = treasuryFor(t.id);
+    const mnet = MAINNETS[t.mainnet];
+    let h = '<div class="wcard tnet-card" id="tnetCard">';
+    h += '<div class="wcard-head"><h3>' + esc(tr('tnetTitle')) + '</h3><span class="pill gold mono" id="tnetChainPill">' + esc(tr('tnetChainFmt', { id: t.chainId, hex: t.chainIdHex })) + '</span></div>';
+    h += '<div class="tnet-seg" role="tablist" aria-label="' + esc(tr('tnetTitle')) + '">' + TESTNET_ORDER.map(function (id) {
+      const x = TESTNETS[id], on = id === t.id;
+      return '<button type="button" class="' + (on ? 'on' : '') + '" data-testnet="' + id + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' +
+        '<span>' + esc(x.badgeShort) + '</span><small>' + esc(tr(id === 'bsc-testnet' ? 'tnetBscTabSub' : 'tnetBaseTabSub')) + '</small></button>';
+    }).join('') + '</div>';
+    h += '<div class="tnet-meta">' +
+      '<div class="tnet-row"><small>' + esc(tr('tnetGas')) + '</small><b id="tnetGas">' + esc(t.nativeSymbol) + '</b></div>' +
+      '<div class="tnet-row"><small>Chain ID</small><b class="mono" id="tnetChainId">' + esc(t.chainId + ' · ' + t.chainIdHex) + '</b></div>' +
+      '<div class="tnet-row"><small>RPC</small><b class="mono" id="tnetRpc">' + esc(t.rpc) + '</b></div>' +
+      (t.usdc ? '<div class="tnet-row"><small>USDC</small><b class="mono" id="tnetUsdc">' + esc(t.usdc) + '</b></div>' : '') +
+      '</div>';
+    h += '<p class="tnet-support" id="tnetSupport">' + esc(tr(t.supportKey)) + '</p>';
+    h += '<div class="tnet-links">' +
+      '<a class="tnet-link" id="tnetExplorerLink" href="' + esc(t.explorer) + '" target="_blank" rel="noopener noreferrer">' + esc(t.explorerName) + ' ↗</a>' +
+      '<a class="tnet-link" id="tnetFaucetLink" href="' + esc(t.faucet) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('tnetFaucet')) + '</a>' +
+      '</div>';
+    h += '<div class="tnet-treasury">' +
+      '<div class="tt-head"><small>' + esc(tr(t.trTitleKey)) + '</small><button type="button" class="copy-btn" data-copy="' + esc(tpl) + '">' + esc(tr('trCopy')) + '</button></div>' +
+      '<b class="mono tnet-addr" id="treasuryAddr">' + esc(tpl) + '</b>' +
+      '<div class="tnet-links">' +
+      '<a class="tnet-link" id="tnetTreasuryTestLink" href="' + esc(t.explorer + '/address/' + tpl) + '" target="_blank" rel="noopener noreferrer">' + esc(t.explorerName) + ' ↗</a>' +
+      '<a class="tnet-link" id="tnetTreasuryMainLink" href="' + esc(mnet.explorer + '/address/' + tpl) + '" target="_blank" rel="noopener noreferrer">' + esc(mnet.explorerName) + ' ↗</a>' +
+      '</div>' +
+      '<p class="bind-note">' + esc(tr('trNotice')) + '</p>' +
+      '<p class="bind-note">' + esc(tr('trTestnetNote')) + '</p>' +
+      '</div>';
+    h += '<details class="tnet-mainnet"' + (state.mnOpen ? ' open' : '') + '><summary>' + esc(tr('mnSummary')) + '</summary>';
+    MAINNET_ORDER.forEach(function (id) {
+      const m = MAINNETS[id];
+      const addrUrl = m.explorer + '/address/' + treasuryFor(id);
+      const st = state.mainnet[id] ? state.mainnet[id].status : 'idle';
+      h += '<div class="mn-row" id="mnRow-' + id + '">' +
+        '<div class="mn-t"><b>' + esc(m.badge) + '</b><small>' + esc('Chain ' + m.chainId + ' · ' + tr(id === 'bsc-mainnet' ? 'mnBscSub' : 'mnBaseSub')) + '</small></div>' +
+        '<div class="mn-a">' +
+        '<a class="tnet-link" id="mnLink-' + id + '" href="' + esc(addrUrl) + '" target="_blank" rel="noopener noreferrer">' + esc(m.explorerName) + ' ↗</a>' +
+        '<button type="button" class="mn-btn" id="mnBtn-' + id + '" data-mainnet-check="' + id + '"' + (st === 'loading' ? ' disabled' : '') + '>' + esc(st === 'loading' ? tr('mnChecking') : tr('mnCheck')) + '</button>' +
+        '</div>' +
+        '<small class="mn-out' + (st === 'ok' ? ' ok' : st === 'offline' ? ' err' : '') + '" id="mnOut-' + id + '">' + esc(mainnetOutText(id)) + '</small>' +
+        '</div>';
+    });
+    h += '<p class="bind-note">' + esc(tr('mnNote')) + '</p></details>';
+    h += '</div>';
+    return h;
+  }
+  function renderTestnetCard() {
+    const box = $('testnetCard');
+    if (!box) return;
+    box.innerHTML = testnetCardHtml();
   }
 
   /* ---------- daily ---------- */
@@ -978,6 +1426,61 @@
     h += '<p id="bindMsg" class="bind-note warn" hidden></p>';
     h += '<div class="bind-badges"><span class="bind-badge' + (sec.oneWallet ? ' on' : '') + '">' + esc(tr('walletRuleOne')) + '</span>' +
       (sec.kyc ? '<span class="bind-badge on kyc">' + esc(tr('walletKycNote')) + '</span>' : '') + '</div>';
+    h += web3BoxHtml();
+    h += '</div>';
+    return h;
+  }
+
+  function web3MsgData() {
+    const w = state.web3;
+    if (!hasEth()) return { text: tr('web3NoProvider'), cls: 'warn' };
+    if (w.busy) return { text: tr('web3Connecting'), cls: '' };
+    if (!w.address) {
+      if (w.msg === 'rejected') return { text: tr('web3Rejected'), cls: 'warn' };
+      if (w.msg === 'error') return { text: tr('web3ConnectErr'), cls: 'warn' };
+      if (w.msg === 'noaccount') return { text: tr('web3NoAccount'), cls: 'warn' };
+      return { text: tr('web3Hint'), cls: '' };
+    }
+    let text = tr('web3ConnectedFmt', { addr: maskAddr(w.address), chain: (w.chainId != null ? w.chainId : '—') });
+    let cls = 'ok';
+    const net = currentTestnet();
+    if (w.msg === 'chainrejected') { text += ' · ' + tr('web3ChainRejected'); cls = 'warn'; }
+    else if (w.msg === 'chainerror') { text += ' · ' + tr('web3ChainErr'); cls = 'warn'; }
+    else if (w.msg === 'added') { text += ' · ' + tr('web3ChainAdded', { net: net.badge }); }
+    else if (w.msg === 'switched') { text += ' · ' + tr('web3Switched', { net: net.badge }); }
+    if (w.bindRes === 'diff') { text += ' · ' + tr('web3DiffBound'); cls = 'warn'; }
+    if (w.bindRes === 'same') { text += ' · ' + tr('web3SameAsBound'); }
+    return { text: text, cls: cls };
+  }
+  function onchainBoxData() {
+    const oc = state.onchain || {};
+    const t = currentTestnet();
+    if (!hasEth() || oc.status === 'noprovider') return { text: tr('onchainNoProvider'), cls: '' };
+    if (!state.web3.address || oc.status === 'needconnect' || oc.status === 'idle') return { text: tr('onchainNeedConnect'), cls: '' };
+    if (oc.status === 'loading') return { text: tr('onchainLoading'), cls: '' };
+    if (oc.status === 'offline') return { text: tr('onchainOffline'), cls: 'warn' };
+    if (oc.status === 'ok') {
+      if (oc.testnet !== t.id) return { text: tr('onchainNeedConnect'), cls: '' };
+      const native = (oc.native || '0') + ' ' + t.nativeSymbol;
+      const text = t.usdc && oc.usdc != null ? tr('onchainFmt2', { native: native, usdc: oc.usdc }) : tr('onchainFmt', { bal: native });
+      return { text: text, cls: 'ok' };
+    }
+    return { text: tr('onchainNeedConnect'), cls: '' };
+  }
+  function web3BoxHtml() {
+    const w = state.web3;
+    const connected = !!w.address;
+    const msg = web3MsgData();
+    const oc = onchainBoxData();
+    const t = currentTestnet();
+    let h = '<div class="web3-box" id="web3Box">';
+    h += '<div class="web3-head"><b>' + esc(tr('web3Title')) + '</b><span class="pill ' + (connected ? 'ok' : 'off') + '" id="web3Status">' + esc(connected ? tr('web3Connected') : tr('web3NotConnected')) + '</span></div>';
+    h += '<div class="web3-btn-row">' +
+      '<button id="web3Connect" class="web3-btn" type="button"' + (w.busy ? ' disabled' : '') + '>' + esc(w.busy ? tr('web3Connecting') : tr('web3Connect')) + '</button>' +
+      (connected ? '<button id="web3Disconnect" class="web3-ghost" type="button">' + esc(tr('web3Disconnect')) + '</button>' : '') +
+      '</div>';
+    h += '<p class="web3-msg' + (msg.cls ? ' ' + msg.cls : '') + '" id="web3Msg">' + esc(msg.text) + '</p>';
+    h += '<div class="onchain-box' + (oc.cls ? ' ' + oc.cls : '') + '" id="onchainBox">' + esc(oc.text) + '<small>' + esc(t.badge + ' · ' + tr('tnetChainFmt', { id: t.chainId, hex: t.chainIdHex })) + '</small></div>';
     h += '</div>';
     return h;
   }
@@ -1037,6 +1540,10 @@
       btn.addEventListener('click', function () { bindWallet(inp.value); });
       inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') bindWallet(inp.value); });
     }
+    const wc = $('web3Connect');
+    if (wc) wc.addEventListener('click', function () { connectWeb3(); });
+    const wd = $('web3Disconnect');
+    if (wd) wd.addEventListener('click', function () { disconnectWeb3(); });
   }
 
   function renderWalletCard() {
@@ -1051,6 +1558,7 @@
   }
   function renderWalletAll() {
     updateWalletHero();
+    renderTestnetCard();
     renderWalletCard();
     renderLimitCard();
     renderCoinList();
@@ -1089,10 +1597,34 @@
     return best;
   }
 
+  function redeemSupportText(t, sym) {
+    const sup = coinSupport(t.id, sym);
+    let st = tr('redeemSup_' + sup, { sym: t.nativeSymbol });
+    if (sup === 'usdc' && t.usdc) st += ' ' + t.usdc;
+    return tr('redeemCoinLineFmt', { sym: sym, status: st, gas: t.nativeSymbol });
+  }
+  function redeemNetInfoHtml(sym) {
+    const t = currentTestnet();
+    const cls = t.id === 'bsc-testnet' ? 'bsc' : 'base';
+    const cnt = supportedCoins(t.id).length;
+    const sup = coinSupport(t.id, sym);
+    let h = '<div class="tnet-pill-row">' +
+      '<span class="tnet-pill ' + cls + '" id="mTnetBadge">' + esc(tr(t.pillKey, { id: t.chainId })) + '</span>' +
+      '<span class="pill dark" id="mTnetSupportPill">' + esc(tr('redeemSupportFmt', { n: cnt })) + ' · ' + esc(tr('redeemGasFmt', { fee: tr(t.gasFeeKey) })) + '</span>' +
+      '</div>';
+    h += '<div class="modal-note tnet-note" id="mTnetInfo">' +
+      '<b id="mTnetSummary">' + esc(tr(t.supportKey)) + '</b><br>' +
+      '<span id="mTnetCoin">' + esc(redeemSupportText(t, sym)) + '</span>' +
+      '<span class="tnet-warn-txt" id="mTnetWarn"' + (sup === 'none' ? '' : ' hidden') + '>' + esc(tr('redeemUnsupportedNote')) + '</span>' +
+      '</div>';
+    return h;
+  }
   function openRedeem(sym) {
     sym = sym || firstHeldCoin();
+    const t = currentTestnet();
     if (!state.wallet.address) {
       openModal('wRedeemTitle',
+        redeemNetInfoHtml(sym) +
         '<div class="modal-coin"><img src="' + COINS[sym].src + '" alt=""><div class="mt"><b>' + esc(sym) + '</b><small>' + esc(tr('cn_' + sym)) + '</small></div><div class="avail"><b>' + esc(fmtAmt(sym, state.holds[sym] || 0)) + '</b><small>' + esc(fmtUsdSmart((state.holds[sym] || 0) * COINS[sym].price)) + '</small></div></div>' +
         '<div class="modal-note err">' + esc(tr('wNoWallet')) + '</div>' +
         '<button class="modal-submit gold" type="button" id="mGoBind">' + esc(tr('wGoBind')) + '</button>');
@@ -1109,11 +1641,19 @@
       return;
     }
     const kyc = state.admin.sec.kyc;
+    const web3Ready = hasEth() && !!state.web3.address;
+    const txHtml = web3Ready
+      ? '<div class="field"><label>' + esc(tr('redeemTxLabel')) + '</label>' +
+        '<select id="mTxKind"><option value="zero">' + esc(tr('redeemTxZero')) + '</option><option value="tiny">' + esc(tr('redeemTxTiny', { amt: '0.0001', sym: t.nativeSymbol })) + '</option></select>' +
+        '<div class="hint">' + esc(tr('redeemTxHint', { addr: maskAddr(state.web3.address) })) + '</div></div>'
+      : '<div class="modal-note tnet-sim-note" id="mTxSimNote">' + esc(tr('redeemTxSim')) + '</div>';
     const html =
+      redeemNetInfoHtml(sym) +
       '<div class="field"><label>' + esc(tr('wSelectCoin')) + '</label><select id="mCoin">' + coinOptionsHtml(sym, true) + '</select></div>' +
       '<div class="field"><label>' + esc(tr('wAmount')) + '</label><div class="field-row"><input id="mAmt" type="number" inputmode="decimal" min="0" step="any" placeholder="0.00"><button class="mini-btn" type="button" id="mMax">' + esc(tr('wMax')) + '</button></div><div class="hint" id="mHint">' + esc(tr('wMinNote')) + '</div></div>' +
       '<div class="field"><label>' + esc(tr('wToAddress')) + '</label><input id="mTo" class="mono" type="text" readonly value="' + esc(state.wallet.address) + '"><div class="hint">' + esc(tr('wToAddressHint')) + '</div></div>' +
       (kyc ? '<div class="field"><label>' + esc(tr('wOtp')) + '</label><input id="mOtp" type="text" inputmode="numeric" maxlength="6" placeholder="123456"><div class="hint">' + esc(tr('wOtpHint')) + '</div></div>' : '') +
+      txHtml +
       '<div class="modal-note" id="mNote"></div>' +
       '<button class="modal-submit gold" type="button" id="mSubmit">' + esc(tr('wSubmitRedeem')) + '</button>';
     openModal('wRedeemTitle', html);
@@ -1122,13 +1662,18 @@
     const refreshNote = function () {
       const s = curCoin();
       const v = (state.holds[s] || 0) * COINS[s].price;
+      const infoCoin = $('mTnetCoin');
+      if (infoCoin) infoCoin.textContent = redeemSupportText(t, s);
+      const infoWarn = $('mTnetWarn');
+      if (infoWarn) infoWarn.hidden = coinSupport(t.id, s) !== 'none';
       note.className = 'modal-note';
       note.textContent = tr('wMinNote') + ' · ' + tr('walletDevice') + ' ' + state.deviceId + ' · ' + fmtUsd(v) + ' ' + tr('held');
     };
     coinSel.addEventListener('change', refreshNote);
     refreshNote();
     $('mMax').addEventListener('click', function () { amtIn.value = fmtAmt(curCoin(), state.holds[curCoin()] || 0); });
-    $('mSubmit').addEventListener('click', function () {
+    const submitBtn = $('mSubmit');
+    submitBtn.addEventListener('click', function () {
       const s = curCoin();
       const amt = Number(amtIn.value);
       const hold = state.holds[s] || 0;
@@ -1142,14 +1687,41 @@
         if (!/^\d{6}$/.test(otp)) { note.textContent = tr('wOtpErr'); return; }
       }
       const usd = Math.round(amt * price * 100) / 100;
-      state.holds[s] = (state.holds[s] || 0) - amt;
-      if (state.holds[s] < 1e-9) state.holds[s] = 0;
-      S.set('hold.' + s, state.holds[s]);
-      addTx({ type: 'redeem', sym: s, amt: amt, usd: usd, to: state.wallet.address, status: 'pending' });
-      CH.Audio.play('upgrade'); haptic(25);
-      closeModal();
-      toast(tr('wRedeemDone'), 2600);
-      walletDirty = false; renderWalletAll();
+      const to = state.wallet.address;
+      const finalize = function (hash, mode) {
+        state.holds[s] = (state.holds[s] || 0) - amt;
+        if (state.holds[s] < 1e-9) state.holds[s] = 0;
+        S.set('hold.' + s, state.holds[s]);
+        addTx({
+          type: 'redeem', sym: s, amt: amt, usd: usd, to: to, status: 'pending',
+          net: t.id, hash: hash || null, txMode: mode || 'sim',
+          explorer: hash ? (t.explorer + '/tx/' + hash) : null
+        });
+        CH.Audio.play('upgrade'); haptic(25);
+        closeModal();
+        toast(tr(mode === 'onchain' ? 'redeemOnchainDone' : 'wRedeemDone'), 2800);
+        walletDirty = false; renderWalletAll();
+      };
+      if (web3Ready && $('mTxKind')) {
+        const kind = $('mTxKind').value === 'tiny' ? 'tiny' : 'zero';
+        const valueHex = kind === 'tiny' ? ('0x' + TINY_WEI.toString(16)) : '0x0';
+        submitBtn.disabled = true;
+        note.className = 'modal-note';
+        note.textContent = tr('redeemTxSending');
+        web3Request('eth_sendTransaction', [{ from: state.web3.address, to: to, value: valueHex }]).then(function (hash) {
+          if (!hash || typeof hash !== 'string') throw new Error('no hash');
+          finalize(hash, 'onchain');
+        }).catch(function (err) {
+          submitBtn.disabled = false;
+          note.className = 'modal-note err';
+          if (errCode(err) === 4001) note.textContent = tr('redeemTxRejected');
+          else note.textContent = tr('redeemTxFailedFmt', { msg: String((err && err.message) || err || 'error').slice(0, 90) });
+          CH.Audio.play('deny');
+        });
+        return;
+      }
+      const seed = [state.deviceId, t.id, s, amt, to, Date.now(), state.tx.length].join('|');
+      finalize(testnetTxHash(seed), 'sim');
     });
   }
 
@@ -1181,7 +1753,7 @@
       state.holds[s] = (state.holds[s] || 0) - amt;
       if (state.holds[s] < 1e-9) state.holds[s] = 0;
       S.set('hold.' + s, state.holds[s]);
-      addTx({ type: 'transfer', sym: s, amt: amt, usd: usd, to: addr, status: 'pending' });
+      addTx({ type: 'transfer', sym: s, amt: amt, usd: usd, to: addr, status: 'pending', net: state.testnet });
       CH.Audio.play('upgrade'); haptic(25);
       closeModal();
       toast(tr('wTransferDone'), 2600);
@@ -1226,7 +1798,7 @@
       state.holds.USDT = (state.holds.USDT || 0) + out;
       S.set('hold.' + s, state.holds[s]);
       S.set('hold.USDT', state.holds.USDT);
-      addTx({ type: 'exchange', sym: s, amt: amt, usd: out, toSym: 'USDT', toAmt: out, status: 'done' });
+      addTx({ type: 'exchange', sym: s, amt: amt, usd: out, toSym: 'USDT', toAmt: out, status: 'done', net: state.testnet });
       CH.Audio.play('upgrade');
       closeModal();
       toast(tr('wExchangeDone'));
@@ -1245,9 +1817,22 @@
         const icoCls = t.type === 'exchange' ? 'in' : (isOut ? 'out' : 'in');
         const title = tr(t.type === 'redeem' ? 'wTxRedeem' : t.type === 'transfer' ? 'wTxTransfer' : 'wTxExchange') + ' · ' + fmtAmt(t.sym, t.amt) + ' ' + t.sym;
         const sub = t.type === 'exchange' ? ('→ ' + fmtAmt('USDT', t.toAmt || t.usd) + ' USDT') : (t.type === 'redeem' ? ('→ ' + maskAddr(t.to)) : ('→ ' + maskAddr(t.to)));
+        const net = t.net && TESTNETS[t.net] ? TESTNETS[t.net] : null;
+        let meta = '';
+        if (net) {
+          meta += '<span class="tx-net ' + (net.id === 'bsc-testnet' ? 'bsc' : 'base') + '">' + esc(net.badgeShort) + '</span>';
+          if (t.txMode === 'onchain') meta += '<span class="tx-mode">' + esc(tr('txModeOnchain')) + '</span>';
+          else if (t.txMode === 'sim') meta += '<span class="tx-mode">' + esc(tr('txModeSim')) + '</span>';
+        }
+        const hashHtml = t.hash ? '<small class="tx-hash mono">' + esc(String(t.hash).slice(0, 12) + '…' + String(t.hash).slice(-8)) + '</small>' : '';
+        const link = (t.hash && net) ? '<a class="tx-link" href="' + esc(net.explorer + '/tx/' + t.hash) + '" target="_blank" rel="noopener noreferrer">' + esc(net.explorerName + ' ↗') + '</a>' : '';
         return '<div class="tx-item">' +
           '<span class="tx-ico ' + icoCls + '">' + ico + '</span>' +
-          '<div class="tx-t"><b>' + esc(title) + '</b><small>' + esc(fmtDate(t.at) + ' ' + fmtTime(t.at) + ' · ' + sub) + '</small></div>' +
+          '<div class="tx-t"><b>' + esc(title) + '</b>' +
+          (meta ? '<div class="tx-meta">' + meta + '</div>' : '') +
+          '<small>' + esc(fmtDate(t.at) + ' ' + fmtTime(t.at) + ' · ' + sub) + '</small>' +
+          hashHtml + link +
+          '</div>' +
           '<div class="tx-r"><b>' + esc(fmtUsdSmart(t.usd)) + '</b><span class="st ' + (t.status === 'pending' ? 'pending' : 'done') + '">' + esc(t.status === 'pending' ? tr('wTxPending') : tr('wTxDone')) + '</span>' +
           (t.status === 'pending' ? '<button class="tx-confirm" type="button" data-tx-confirm="' + esc(t.id) + '">' + esc(tr('wTxDemo')) + '</button>' : '') + '</div></div>';
       }).join('') + '</div>';
@@ -1312,12 +1897,32 @@
     box.innerHTML = h;
   }
 
+  function b2bTreasuryHtml() {
+    const curFam = currentTestnet().family;
+    let h = '<div class="wcard b2b-pay" style="margin-bottom:12px"><div class="wcard-head"><h3>' + esc(tr('trB2bTitle')) + '</h3><span class="pill ok">' + esc(tr('trB2bBadge')) + '</span></div>';
+    [['bsc', 'bsc-testnet', 'bsc-mainnet', 'trBscRow'], ['base', 'base-sepolia', 'base-mainnet', 'trBaseRow']].forEach(function (row) {
+      const fam = row[0], tn = TESTNETS[row[1]], mn = MAINNETS[row[2]];
+      const addr = treasuryFor(row[1]);
+      const on = fam === curFam;
+      h += '<div class="b2b-tr-row' + (on ? ' on' : '') + '" data-trfam="' + fam + '">' +
+        '<div class="btr-head"><small>' + esc(tr(row[3])) + '</small>' + (on ? '<span class="pill gold">' + esc(tr('trCurrent')) + '</span>' : '') + '</div>' +
+        '<div class="b2b-addr-row"><b class="mono">' + esc(addr) + '</b><button type="button" class="copy-btn" data-copy="' + esc(addr) + '">' + esc(tr('trCopy')) + '</button></div>' +
+        '<div class="tnet-links">' +
+        '<a class="tnet-link" href="' + esc(tn.explorer + '/address/' + addr) + '" target="_blank" rel="noopener noreferrer">' + esc(tn.explorerName) + ' ↗</a>' +
+        '<a class="tnet-link" href="' + esc(mn.explorer + '/address/' + addr) + '" target="_blank" rel="noopener noreferrer">' + esc(mn.explorerName) + ' ↗</a>' +
+        '</div></div>';
+    });
+    h += '<p class="bind-note">' + esc(tr('trNotice')) + '</p><p class="bind-note">' + esc(tr('trTestnetNote')) + '</p></div>';
+    return h;
+  }
+
   function renderB2B() {
     const box = $('airB2B');
     if (!box) return;
     const c = state.campaign;
     const rep = state.lastReport;
     let h = '<div class="b2b-intro"><h3>' + esc(tr('b2bTitle')) + '</h3><p>' + esc(tr('b2bIntro')) + '</p></div>';
+    h += b2bTreasuryHtml();
     h += '<div class="pkgs" role="radiogroup">' + PKGS.map(function (p) {
       return '<button type="button" class="pkg' + (state.pkg === p.id ? ' on' : '') + '" role="radio" aria-checked="' + (state.pkg === p.id) + '" data-pkg="' + p.id + '"><span class="rd"></span><b>' + esc(tr(p.nameK)) + '</b><small>' + esc(tr(p.descK)) + '</small></button>';
     }).join('') + '</div>';
@@ -1412,6 +2017,27 @@
       }).join('');
     };
     let h = '<p class="foot-note" style="margin:0 2px 10px">' + esc(tr('adminIntro')) + '</p>';
+    h += '<div class="ad-card" id="adTnetCard"><div class="card-head"><h3>' + esc(tr('adminTnet')) + '</h3><small>Chain 97 · 84532</small></div>' +
+      '<label class="ad-field"><span>' + esc(tr('adminDefaultNet')) + '</span>' +
+      '<select id="adTestnet" class="ad-sel">' + TESTNET_ORDER.map(function (id) {
+        return '<option value="' + id + '"' + (A.defaultTestnet === id ? ' selected' : '') + '>' + esc(TESTNETS[id].badge) + '</option>';
+      }).join('') + '</select></label>' +
+      '<p class="note">' + esc(tr('adminDefaultNetNote')) + '</p>' +
+      '<label class="ad-field"><span>' + esc(tr('adminTreasuryBsc')) + '</span>' +
+      '<div class="ad-tre-row"><input id="adTreasuryBsc" class="ad-num ad-tre-in mono" type="text" maxlength="42" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(A.treasury.bsc) + '">' +
+      '<button type="button" id="adTreasuryBscCopy" class="ad-pool-reset">' + esc(tr('trCopy')) + '</button>' +
+      '<button type="button" id="adTreasuryBscSave" class="ad-pool-reset">' + esc(tr('adminTreasurySave')) + '</button></div></label>' +
+      '<label class="ad-field"><span>' + esc(tr('adminTreasuryBase')) + '</span>' +
+      '<div class="ad-tre-row"><input id="adTreasuryBase" class="ad-num ad-tre-in mono" type="text" maxlength="42" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(A.treasury.base) + '">' +
+      '<button type="button" id="adTreasuryBaseCopy" class="ad-pool-reset">' + esc(tr('trCopy')) + '</button>' +
+      '<button type="button" id="adTreasuryBaseSave" class="ad-pool-reset">' + esc(tr('adminTreasurySave')) + '</button></div></label>' +
+      '<p class="note" id="adTreasuryMsg">' + esc(tr('trNotice')) + '</p>' +
+      '<p class="note">' + esc(tr('trTestnetNote')) + '</p>' +
+      '<p class="note" style="font-weight:700;color:var(--text-2)">' + esc(tr('adminFaucets')) + '</p>' +
+      '<div class="ad-faucets">' +
+      '<a class="ad-faucet" id="adFaucetBsc" href="' + esc(TESTNETS['bsc-testnet'].faucet) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('adminFaucetBsc')) + '</a>' +
+      '<a class="ad-faucet" id="adFaucetBase" href="' + esc(TESTNETS['base-sepolia'].faucet) + '" target="_blank" rel="noopener noreferrer">' + esc(tr('adminFaucetBase')) + '</a>' +
+      '</div></div>';
     h += '<div class="ad-card"><div class="card-head"><h3>' + esc(tr('adminRadius')) + '</h3></div>' +
       '<label class="ad-row"><span>' + esc(tr('adminSpawn')) + '</span><input id="adSpawn" class="ad-range" type="range" min="50" max="500" step="10" value="' + A.spawnRadius + '"><output id="adSpawnOut" class="ad-out">' + A.spawnRadius + 'm</output></label>' +
       '<label class="ad-row"><span>' + esc(tr('adminCap')) + '</span><input id="adCap" class="ad-range" type="range" min="20" max="200" step="5" value="' + A.captureRadius + '"><output id="adCapOut" class="ad-out">' + A.captureRadius + 'm</output></label>' +
@@ -1556,6 +2182,36 @@
       updateAdminLiveValues(); updateWalletHero();
       toast(tr('adminApplied'));
     });
+    const tnSel = $('adTestnet');
+    if (tnSel) tnSel.addEventListener('change', function () {
+      const v = TESTNETS[tnSel.value] ? tnSel.value : 'bsc-testnet';
+      A.defaultTestnet = v;
+      S.set('admin.testnet', v);
+      setTestnet(v, true);
+      renderAdmin();
+      toast(tr('adminApplied'));
+    });
+    [['Bsc', 'bsc'], ['Base', 'base']].forEach(function (pair) {
+      const key = pair[0], fam = pair[1];
+      const inp = $('adTreasury' + key), sv = $('adTreasury' + key + 'Save'), cp = $('adTreasury' + key + 'Copy');
+      if (cp) cp.addEventListener('click', function () { copyText(A.treasury[fam] || DEFAULT_TREASURY[fam]); });
+      if (sv && inp) sv.addEventListener('click', function () {
+        const v = String(inp.value || '').trim();
+        const msgEl = $('adTreasuryMsg');
+        if (!/^0x[a-fA-F0-9]{40}$/.test(v)) {
+          if (msgEl) msgEl.textContent = tr('adminTreasuryInvalid');
+          CH.Audio.play('deny');
+          return;
+        }
+        A.treasury[fam] = v;
+        S.set('admin.treasury.' + fam, v);
+        toast(tr('adminTreasurySaved'));
+        CH.Audio.play('upgrade');
+        renderAdmin();
+        renderWalletAll();
+        if (state.airTab === 'b2b') renderB2B();
+      });
+    });
     const rs = $('adReset');
     if (rs) rs.addEventListener('click', function () {
       resetAdminDefaults();
@@ -1588,7 +2244,12 @@
       localStorage.removeItem('ch.pool.used');
     } catch (e) {}
     state.poolUsed = 0;
+    A.defaultTestnet = 'bsc-testnet';
+    A.treasury = { bsc: DEFAULT_TREASURY.bsc, base: DEFAULT_TREASURY.base };
+    S.remove('testnet');
+    state.testnet = 'bsc-testnet';
     applyAdminRadii();
+    renderTestnetCard();
     renderWalletCard(); renderLimitCard(); updateWalletHero();
   }
 
@@ -1699,6 +2360,22 @@
     $('walTransfer').addEventListener('click', function () { openTransfer(); });
     $('walExchange').addEventListener('click', function () { openExchange(); });
     $('btnHistory').addEventListener('click', openHistory);
+    const tnetBox = $('testnetCard');
+    if (tnetBox) {
+      tnetBox.addEventListener('click', function (e) {
+        const tb = e.target.closest ? e.target.closest('[data-testnet]') : null;
+        if (tb) { setTestnet(tb.getAttribute('data-testnet')); return; }
+        const mn = e.target.closest ? e.target.closest('[data-mainnet-check]') : null;
+        if (mn) checkMainnet(mn.getAttribute('data-mainnet-check'));
+      });
+      tnetBox.addEventListener('toggle', function (e) {
+        if (e.target && e.target.classList && e.target.classList.contains('tnet-mainnet')) state.mnOpen = !!e.target.open;
+      }, true);
+    }
+    document.addEventListener('click', function (e) {
+      const c = e.target && e.target.closest ? e.target.closest('[data-copy]') : null;
+      if (c) copyText(c.getAttribute('data-copy'));
+    });
     $('coinList').addEventListener('click', function (e) {
       const rb = e.target.closest ? e.target.closest('[data-cc-redeem]') : null;
       if (rb) { openRedeem(rb.getAttribute('data-cc-redeem')); return; }
@@ -1813,6 +2490,7 @@
     syncSettings();
     bindEvents();
     switchTab('map', true);
+    initWeb3();
     if (CH.Audio) { CH.Audio.setBgm(state.settings.bgm); CH.Audio.setSfx(state.settings.sfx); }
 
     setInterval(function () {
@@ -1841,7 +2519,10 @@
       totalValue: totalValue, periodSummary: periodSummary, canCapture: canCapture, launchCampaign: launchCampaign, endCampaign: endCampaign,
       openRedeem: openRedeem, openTransfer: openTransfer, openExchange: openExchange, openHistory: openHistory,
       addRandomCoin: addRandomCoin, renderWalletAll: renderWalletAll, updateMapSummary: updateMapSummary,
-      toast: toast, setAirTab: setAirTab, renderB2B: renderB2B, renderLive: renderLive
+      toast: toast, setAirTab: setAirTab, renderB2B: renderB2B, renderLive: renderLive,
+      setTestnet: setTestnet, currentTestnet: currentTestnet, connectWeb3: connectWeb3, disconnectWeb3: disconnectWeb3,
+      refreshOnchain: refreshOnchain, checkMainnet: checkMainnet, renderTestnetCard: renderTestnetCard,
+      treasuryFor: treasuryFor, testnetTxHash: testnetTxHash, coinSupport: coinSupport, copyText: copyText
     };
   }
 
