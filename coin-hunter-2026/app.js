@@ -602,12 +602,9 @@
       toast(tr('trCopyFail'), 3200);
     };
     try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(ok, function () { if (fallbackCopy(txt)) ok(); else bad(); });
-        return;
-      }
+      if (fallbackCopy(txt)) { ok(); return; }
     } catch (e) {}
-    if (fallbackCopy(txt)) ok(); else bad();
+    bad();
   }
 
   function chainParams(t) {
